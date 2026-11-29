@@ -84,7 +84,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         .with_state(f.clone());
     let (fake, upstream) = server(svc).await;
     let dir = tempfile::tempdir().unwrap();
-    let mut m = Model::load(dir.path(), 37273, "").unwrap();
+    let mut m = Model::load(dir.path(), 37273, false).unwrap();
     m.config["twitch"]["clientId"] = json!("fixture-client");
     m.config["twitch"]["clientSecret"] = json!("test-private");
     let (events, _) = watch::channel(Arc::from(m.snapshot().to_string()));

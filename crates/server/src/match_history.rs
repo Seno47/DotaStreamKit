@@ -245,14 +245,14 @@ mod tests {
     #[test]
     fn missing_history_survives_restart_and_outages_never_confirm_absence() {
         let dir = tempfile::tempdir().unwrap();
-        let mut model = Model::load(dir.path(), 37273, "").unwrap();
+        let mut model = Model::load(dir.path(), 37273, false).unwrap();
         model.config["protection"]["matchIntel"]["showStreamerStats"] = json!(true);
         model.ingest(&json!({"map":{"matchid":"77","game_state":"POST_GAME","clock_time":50,"win_team":"radiant"},
             "player":{"activity":"playing","team_name":"radiant","accountid":42}}));
         apply(&mut model, "77", Lookup::Missing, 0);
         apply(&mut model, "77", Lookup::Missing, 40);
         crate::store::save(&dir.path().join("state.json"), &model.state).unwrap();
-        let mut model = Model::load(dir.path(), 37273, "").unwrap();
+        let mut model = Model::load(dir.path(), 37273, false).unwrap();
         apply(&mut model, "77", Lookup::Unavailable, GRACE_SECONDS + 30);
         assert!(model.state["pendingMatchHistory"]["77"].is_object());
         apply(&mut model, "77", Lookup::Missing, GRACE_SECONDS + 100);

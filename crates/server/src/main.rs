@@ -412,7 +412,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         paths::import_previous(&app_root, &dir)?;
     }
     let password = env::var("DOTASTREAMKIT_SERVER_PASSWORD").unwrap_or_default();
-    let model = Model::load(&dir, port, &password)?;
+    let model = Model::load(&dir, port, !password.is_empty())?;
     if let Err(e) = dota::refresh_installed(&model.config, port) {
         eprintln!("Could not refresh installed Dota GSI config: {e}");
     }

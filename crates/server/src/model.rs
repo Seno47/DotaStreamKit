@@ -83,7 +83,7 @@ pub struct Model {
     pub validated: Option<std::time::Instant>,
 }
 impl Model {
-    pub fn load(dir: &Path, port: u16, password: &str) -> io::Result<Self> {
+    pub fn load(dir: &Path, port: u16, server_password_configured: bool) -> io::Result<Self> {
         let cfg_file = dir.join("config.json");
         let state_file = dir.join("state.json");
         let mut defaults: Value = serde_json::from_str(CONFIG)?;
@@ -170,7 +170,7 @@ impl Model {
         if !state["events"].is_array() {
             state["events"] = json!([]);
         }
-        let network = config["deployment"]["mode"] == "server" && !password.is_empty();
+        let network = config["deployment"]["mode"] == "server" && server_password_configured;
         let mut model = Self {
             config,
             state,

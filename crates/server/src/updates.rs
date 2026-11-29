@@ -22,6 +22,7 @@ impl Updates {
     pub fn new() -> Result<Self, reqwest::Error> {
         Ok(Self {
             client: Client::builder()
+                .https_only(true)
                 .user_agent(concat!("DotaStreamKit/", env!("CARGO_PKG_VERSION")))
                 .timeout(Duration::from_secs(15))
                 .build()?,
@@ -144,7 +145,7 @@ pub async fn check_api(State(app): State<App>) -> Response {
         Err(e) => error(StatusCode::BAD_GATEWAY, &e.to_string()),
     }
 }
-fn trusted<'a>(asset: &'a Value, v: &str) -> io::Result<(&'a str, &'a str)> {
+fn official_release_asset<'a>(asset: &'a Value, v: &str) -> io::Result<(&'a str, String)> {
     let name = asset["name"].as_str().unwrap_or("");
     let url = asset["url"].as_str().unwrap_or("");
     if v.is_empty()
@@ -155,18 +156,19 @@ fn trusted<'a>(asset: &'a Value, v: &str) -> io::Result<(&'a str, &'a str)> {
         || !name
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))
-        || !([
-            format!("{DOWNLOAD}v{v}/{name}"),
-            format!("{DOWNLOAD}{v}/{name}"),
-        ]
-        .iter()
-        .any(|s| s == url))
     {
         return Err(io::Error::other(
             "Expected an official DotaStreamKit release asset",
         ));
     }
-    Ok((name, url))
+    let download_url = [
+        format!("{DOWNLOAD}v{v}/{name}"),
+        format!("{DOWNLOAD}{v}/{name}"),
+    ]
+    .into_iter()
+    .find(|expected| expected == url)
+    .ok_or_else(|| io::Error::other("Expected an official DotaStreamKit release asset"))?;
+    Ok((name, download_url))
 }
 async fn start(app: &App, status: &Value) -> io::Result<Value> {
     if status["updateAvailable"] != true {
@@ -186,7 +188,7 @@ async fn start(app: &App, status: &Value) -> io::Result<Value> {
         .find(|a| a["platform"] == p)
         .ok_or_else(|| io::Error::other("No update asset is available for this platform"))?;
     let version = status["latestVersion"].as_str().unwrap_or("");
-    let (name, url) = trusted(asset, version)?;
+    let (name, url) = official_release_asset(asset, version)?;
     let root = app
         .public
         .parent()
@@ -213,7 +215,7 @@ async fn start(app: &App, status: &Value) -> io::Result<Value> {
     let mut res = app
         .updates
         .client
-        .get(url)
+        .get(&url)
         .timeout(Duration::from_secs(120))
         .send()
         .await
@@ -308,15 +310,40 @@ pub async fn startup(app: App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn update_transport_requires_https() {
+        let updates = Updates::new().unwrap();
+        let error = updates
+            .client
+            .get("http://127.0.0.1:1/")
+            .send()
+            .await
+            .unwrap_err();
+        assert!(
+            error.is_builder(),
+            "expected rejection before connecting: {error}"
+        );
+    }
+
     #[test]
     fn filters_releases_and_checks_downloads_before_installing() {
         let doc = json!({"tag_name":"v9.0.0","assets":[{"name":"DotaStreamKit-9.0.0-win-x64.zip","browser_download_url":"https://github.com/Seno47/DotaStreamKit/releases/download/v9.0.0/DotaStreamKit-9.0.0-win-x64.zip"}]});
         let status = release(&doc);
         assert_eq!(status["updateAvailable"], true);
-        assert!(trusted(&status["assets"][0], "9.0.0").is_ok());
+        let asset = &status["assets"][0];
+        let (name, url) = official_release_asset(asset, "9.0.0").unwrap();
+        assert_eq!(name, "DotaStreamKit-9.0.0-win-x64.zip");
+        assert_eq!(url, asset["url"].as_str().unwrap());
+        let mut unprefixed = asset.clone();
+        unprefixed["url"] = json!(format!("{DOWNLOAD}9.0.0/{name}"));
+        assert_eq!(
+            official_release_asset(&unprefixed, "9.0.0").unwrap().1,
+            unprefixed["url"]
+        );
         let mut invalid = status["assets"][0].clone();
         invalid["url"] = json!("https://example.org/archive");
-        assert!(trusted(&invalid, "9.0.0").is_err());
+        assert!(official_release_asset(&invalid, "9.0.0").is_err());
         let mut beta = doc;
         beta["prerelease"] = json!(true);
         assert_eq!(release(&beta)["updateAvailable"], false);

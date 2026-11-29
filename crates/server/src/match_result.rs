@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn refunds_short_matches_and_preserves_real_wins_across_restarts_and_replays() {
         let dir = tempfile::tempdir().unwrap();
-        let mut m = Model::load(dir.path(), 37273, "").unwrap();
+        let mut m = Model::load(dir.path(), 37273, false).unwrap();
         m.config["protection"]["matchIntel"]["showStreamerStats"] = json!(true);
         m.config["protection"]["matchIntel"]["streamerMmr"] = json!(2000);
         m.ingest(&packet("11", "GAME_IN_PROGRESS", json!(299)));
@@ -162,7 +162,7 @@ mod tests {
         m.ingest(&packet("12", "GAME_IN_PROGRESS", json!(2100)));
         crate::store::save(&dir.path().join("state.json"), &m.state).unwrap();
         crate::store::save(&dir.path().join("config.json"), &m.config).unwrap();
-        let mut m = Model::load(dir.path(), 37273, "").unwrap();
+        let mut m = Model::load(dir.path(), 37273, false).unwrap();
         m.ingest(&json!({"map":{"game_state":"POST_GAME","win_team":"radiant","clock_time":0}}));
         assert_eq!(m.state["streamerStats"]["wins"], 1);
         assert_eq!(m.state["streamerStats"]["lastMatchId"], "12");
@@ -179,7 +179,7 @@ mod tests {
     #[test]
     fn distinguishes_unreported_time_new_matches_and_explicit_invalidations() {
         let dir = tempfile::tempdir().unwrap();
-        let mut m = Model::load(dir.path(), 37273, "").unwrap();
+        let mut m = Model::load(dir.path(), 37273, false).unwrap();
         m.ingest(&packet("20", "GAME_IN_PROGRESS", json!(1800)));
         m.ingest(&packet("21", "POST_GAME", Value::Null));
         assert!(!can_settle(&m.state["gsi"]));
