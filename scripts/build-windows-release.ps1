@@ -52,8 +52,6 @@ Copy-Item -LiteralPath (Join-Path $targetDir "release/dota-server.exe") -Destina
 foreach ($item in @("README.md", "LICENSE", "SECURITY.md", "public")) {
   Copy-Item -LiteralPath (Join-Path $root $item) -Destination $appDir -Recurse -Force
 }
-$scriptDir = New-Item -ItemType Directory -Path (Join-Path $appDir "scripts") -Force
-Copy-Item -LiteralPath (Join-Path $root "scripts/pick-screen-region.ps1") -Destination $scriptDir
 
 Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKit.exe") -Destination $launcherExe
 Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKitUpdater.exe") -Destination $updaterExe

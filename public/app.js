@@ -3,384 +3,7 @@ import init, * as dashboard from './wasm/dota_dashboard.js';
 await init();
 dashboard.setup_prediction_panels();
 
-const els = {
-  gsiStatus: document.querySelector('#gsiStatus'),
-  twitchStatus: document.querySelector('#twitchStatus'),
-  appVersion: document.querySelector('#appVersion'),
-  languageSelect: document.querySelector('#languageSelect'),
-  pageTabs: document.querySelectorAll('[data-page-target]'),
-  pagePanels: document.querySelectorAll('[data-page]'),
-  autoDraft: document.querySelector('#autoDraft'),
-  autoMinimap: document.querySelector('#autoMinimap'),
-  autoQueue: document.querySelector('#autoQueue'),
-  queueAutoMode: document.querySelector('#queueAutoMode'),
-  draftHideMode: document.querySelector('#draftHideMode'),
-  minimapSize: document.querySelector('#minimapSize'),
-  minimapSide: document.querySelector('#minimapSide'),
-  minimapStyle: document.querySelector('#minimapStyle'),
-  queueMode: document.querySelector('#queueMode'),
-  matchIntelEnabled: document.querySelector('#matchIntelEnabled'),
-  showPlayerRanks: document.querySelector('#showPlayerRanks'),
-  showPlayerFlags: document.querySelector('#showPlayerFlags'),
-  showAegisTimer: document.querySelector('#showAegisTimer'),
-  showRoshanTimer: document.querySelector('#showRoshanTimer'),
-  rankDisplayModeWrap: document.querySelector('#rankDisplayModeWrap'),
-  rankDisplayMode: document.querySelector('#rankDisplayMode'),
-  rankDisplayMinutesWrap: document.querySelector('#rankDisplayMinutesWrap'),
-  rankDisplayMinutes: document.querySelector('#rankDisplayMinutes'),
-  streamerStatsWrap: document.querySelector('#streamerStatsWrap'),
-  gameIntelSectionTitle: document.querySelector('#gameIntelSectionTitle'),
-  gameIntelSectionSummary: document.querySelector('#gameIntelSectionSummary'),
-  streamerStatsSectionSummary: document.querySelector('#streamerStatsSectionSummary'),
-  overlayPositionSectionSummary: document.querySelector('#overlayPositionSectionSummary'),
-  customNotablePlayersSectionSummary: document.querySelector('#customNotablePlayersSectionSummary'),
-  intelMatchStatus: document.querySelector('#intelMatchStatus'),
-  intelNotableStatus: document.querySelector('#intelNotableStatus'),
-  intelRoshanStatus: document.querySelector('#intelRoshanStatus'),
-  intelPositionStatus: document.querySelector('#intelPositionStatus'),
-  streamerStatsTitle: document.querySelector('#streamerStatsTitle'),
-  streamerStatsHint: document.querySelector('#streamerStatsHint'),
-  streamerGoalWrap: document.querySelector('#streamerGoalWrap'),
-  streamerGoalTitle: document.querySelector('#streamerGoalTitle'),
-  streamerGoalSectionSummary: document.querySelector('#streamerGoalSectionSummary'),
-  streamerGoalHint: document.querySelector('#streamerGoalHint'),
-  streamerGoalPreview: document.querySelector('#streamerGoalPreview'),
-  streamerGoalPreviewPercent: document.querySelector('#streamerGoalPreviewPercent'),
-  streamerGoalPreviewBar: document.querySelector('#streamerGoalPreviewBar'),
-  streamerGoalPreviewFill: document.querySelector('#streamerGoalPreviewFill'),
-  streamerGoalPreviewCurrent: document.querySelector('#streamerGoalPreviewCurrent'),
-  streamerGoalPreviewStart: document.querySelector('#streamerGoalPreviewStart'),
-  streamerGoalPreviewTarget: document.querySelector('#streamerGoalPreviewTarget'),
-  streamerGoalPreviewDelta: document.querySelector('#streamerGoalPreviewDelta'),
-  streamerGoalPreviewRecord: document.querySelector('#streamerGoalPreviewRecord'),
-  streamerGoalPreviewWinRate: document.querySelector('#streamerGoalPreviewWinRate'),
-  streamerGoalPreviewEta: document.querySelector('#streamerGoalPreviewEta'),
-  streamerMedalCard: document.querySelector('#streamerMedalCard'),
-  streamerMedalArt: document.querySelector('#streamerMedalArt'),
-  streamerMedalImage: document.querySelector('#streamerMedalImage'),
-  streamerMedalPips: document.querySelector('#streamerMedalPips'),
-  streamerMedalEyebrow: document.querySelector('#streamerMedalEyebrow'),
-  streamerMedalName: document.querySelector('#streamerMedalName'),
-  streamerMedalDetails: document.querySelector('#streamerMedalDetails'),
-  streamerStatWinsLabel: document.querySelector('#streamerStatWinsLabel'),
-  streamerStatWins: document.querySelector('#streamerStatWins'),
-  streamerStatLossesLabel: document.querySelector('#streamerStatLossesLabel'),
-  streamerStatLosses: document.querySelector('#streamerStatLosses'),
-  streamerCurrentAccountLabel: document.querySelector('#streamerCurrentAccountLabel'),
-  streamerCurrentAccount: document.querySelector('#streamerCurrentAccount'),
-  menuMmrOcrEnabledWrap: document.querySelector('#menuMmrOcrEnabledWrap'),
-  menuMmrOcrEnabled: document.querySelector('#menuMmrOcrEnabled'),
-  streamerOcrControls: document.querySelector('#streamerOcrControls'),
-  pickMenuMmrOcrRegion: document.querySelector('#pickMenuMmrOcrRegion'),
-  clearMenuMmrOcrRegion: document.querySelector('#clearMenuMmrOcrRegion'),
-  menuMmrOcrRegionStatus: document.querySelector('#menuMmrOcrRegionStatus'),
-  menuMmrOcrManualRegion: document.querySelector('#menuMmrOcrManualRegion'),
-  menuMmrOcrRegionX: document.querySelector('#menuMmrOcrRegionX'),
-  menuMmrOcrRegionY: document.querySelector('#menuMmrOcrRegionY'),
-  menuMmrOcrRegionWidth: document.querySelector('#menuMmrOcrRegionWidth'),
-  menuMmrOcrRegionHeight: document.querySelector('#menuMmrOcrRegionHeight'),
-  saveMenuMmrOcrRegion: document.querySelector('#saveMenuMmrOcrRegion'),
-  showStreamerStats: document.querySelector('#showStreamerStats'),
-  showStreamerRankMedal: document.querySelector('#showStreamerRankMedal'),
-  showStreamerMmr: document.querySelector('#showStreamerMmr'),
-  showStreamerWinLoss: document.querySelector('#showStreamerWinLoss'),
-  streamerWinLossMenuPositionWrap: document.querySelector('#streamerWinLossMenuPositionWrap'),
-  streamerWinLossMenuPosition: document.querySelector('#streamerWinLossMenuPosition'),
-  streamerWinLossGamePositionWrap: document.querySelector('#streamerWinLossGamePositionWrap'),
-  streamerWinLossGamePosition: document.querySelector('#streamerWinLossGamePosition'),
-  hideStreamerStatsDuringDraft: document.querySelector('#hideStreamerStatsDuringDraft'),
-  showStreamerMmrGoal: document.querySelector('#showStreamerMmrGoal'),
-  showStreamerMmrGoalInMenu: document.querySelector('#showStreamerMmrGoalInMenu'),
-  showStreamerMmrGoalDuringDraft: document.querySelector('#showStreamerMmrGoalDuringDraft'),
-  showStreamerMmrGoalInGame: document.querySelector('#showStreamerMmrGoalInGame'),
-  showStreamerMmrGoalProgress: document.querySelector('#showStreamerMmrGoalProgress'),
-  showStreamerMmrGoalBackground: document.querySelector('#showStreamerMmrGoalBackground'),
-  showStreamerMmrGoalCurrent: document.querySelector('#showStreamerMmrGoalCurrent'),
-  showStreamerMmrGoalStart: document.querySelector('#showStreamerMmrGoalStart'),
-  showStreamerMmrGoalTarget: document.querySelector('#showStreamerMmrGoalTarget'),
-  showStreamerMmrGoalDelta: document.querySelector('#showStreamerMmrGoalDelta'),
-  showStreamerMmrGoalRecord: document.querySelector('#showStreamerMmrGoalRecord'),
-  showStreamerMmrGoalWinRate: document.querySelector('#showStreamerMmrGoalWinRate'),
-  showStreamerMmrGoalEta: document.querySelector('#showStreamerMmrGoalEta'),
-  resetStreamerGoalRecord: document.querySelector('#resetStreamerGoalRecord'),
-  streamerMmrGoalTemplateWrap: document.querySelector('#streamerMmrGoalTemplateWrap'),
-  streamerMmrGoalTemplate: document.querySelector('#streamerMmrGoalTemplate'),
-  streamerMmrGoalFillStartWrap: document.querySelector('#streamerMmrGoalFillStartWrap'),
-  streamerMmrGoalFillStart: document.querySelector('#streamerMmrGoalFillStart'),
-  streamerMmrGoalFillEndWrap: document.querySelector('#streamerMmrGoalFillEndWrap'),
-  streamerMmrGoalFillEnd: document.querySelector('#streamerMmrGoalFillEnd'),
-  streamerMmrGoalTrackWrap: document.querySelector('#streamerMmrGoalTrackWrap'),
-  streamerMmrGoalTrack: document.querySelector('#streamerMmrGoalTrack'),
-  streamerMmrGoalAccentWrap: document.querySelector('#streamerMmrGoalAccentWrap'),
-  streamerMmrGoalAccent: document.querySelector('#streamerMmrGoalAccent'),
-  streamerMmrGoalTextWrap: document.querySelector('#streamerMmrGoalTextWrap'),
-  streamerMmrGoalText: document.querySelector('#streamerMmrGoalText'),
-  streamerMmrGoalBarHeightWrap: document.querySelector('#streamerMmrGoalBarHeightWrap'),
-  streamerMmrGoalBarHeight: document.querySelector('#streamerMmrGoalBarHeight'),
-  streamerMmrGoalBarHeightValue: document.querySelector('#streamerMmrGoalBarHeightValue'),
-  streamerMmrGoalBarRadiusWrap: document.querySelector('#streamerMmrGoalBarRadiusWrap'),
-  streamerMmrGoalBarRadius: document.querySelector('#streamerMmrGoalBarRadius'),
-  streamerMmrGoalBarRadiusValue: document.querySelector('#streamerMmrGoalBarRadiusValue'),
-  streamerMmrGoalGlowWrap: document.querySelector('#streamerMmrGoalGlowWrap'),
-  streamerMmrGoalGlow: document.querySelector('#streamerMmrGoalGlow'),
-  streamerMmrGoalGlowValue: document.querySelector('#streamerMmrGoalGlowValue'),
-  streamerMmrGoalAnimationSpeedWrap: document.querySelector('#streamerMmrGoalAnimationSpeedWrap'),
-  streamerMmrGoalAnimationSpeed: document.querySelector('#streamerMmrGoalAnimationSpeed'),
-  streamerMmrGoalAnimationSpeedValue: document.querySelector('#streamerMmrGoalAnimationSpeedValue'),
-  streamerMmrGoalPaddingTopWrap: document.querySelector('#streamerMmrGoalPaddingTopWrap'),
-  streamerMmrGoalPaddingTop: document.querySelector('#streamerMmrGoalPaddingTop'),
-  streamerMmrGoalPaddingTopValue: document.querySelector('#streamerMmrGoalPaddingTopValue'),
-  streamerMmrGoalPaddingRightWrap: document.querySelector('#streamerMmrGoalPaddingRightWrap'),
-  streamerMmrGoalPaddingRight: document.querySelector('#streamerMmrGoalPaddingRight'),
-  streamerMmrGoalPaddingRightValue: document.querySelector('#streamerMmrGoalPaddingRightValue'),
-  streamerMmrGoalPaddingBottomWrap: document.querySelector('#streamerMmrGoalPaddingBottomWrap'),
-  streamerMmrGoalPaddingBottom: document.querySelector('#streamerMmrGoalPaddingBottom'),
-  streamerMmrGoalPaddingBottomValue: document.querySelector('#streamerMmrGoalPaddingBottomValue'),
-  streamerMmrGoalPaddingLeftWrap: document.querySelector('#streamerMmrGoalPaddingLeftWrap'),
-  streamerMmrGoalPaddingLeft: document.querySelector('#streamerMmrGoalPaddingLeft'),
-  streamerMmrGoalPaddingLeftValue: document.querySelector('#streamerMmrGoalPaddingLeftValue'),
-  streamerMmrGoalAnimated: document.querySelector('#streamerMmrGoalAnimated'),
-  streamerMmrGoalStartPrefixWrap: document.querySelector('#streamerMmrGoalStartPrefixWrap'),
-  streamerMmrGoalStartPrefix: document.querySelector('#streamerMmrGoalStartPrefix'),
-  streamerMmrGoalStartSuffixWrap: document.querySelector('#streamerMmrGoalStartSuffixWrap'),
-  streamerMmrGoalStartSuffix: document.querySelector('#streamerMmrGoalStartSuffix'),
-  streamerMmrGoalCurrentPrefixWrap: document.querySelector('#streamerMmrGoalCurrentPrefixWrap'),
-  streamerMmrGoalCurrentPrefix: document.querySelector('#streamerMmrGoalCurrentPrefix'),
-  streamerMmrGoalCurrentSuffixWrap: document.querySelector('#streamerMmrGoalCurrentSuffixWrap'),
-  streamerMmrGoalCurrentSuffix: document.querySelector('#streamerMmrGoalCurrentSuffix'),
-  streamerMmrGoalTargetPrefixWrap: document.querySelector('#streamerMmrGoalTargetPrefixWrap'),
-  streamerMmrGoalTargetPrefix: document.querySelector('#streamerMmrGoalTargetPrefix'),
-  streamerMmrGoalTargetSuffixWrap: document.querySelector('#streamerMmrGoalTargetSuffixWrap'),
-  streamerMmrGoalTargetSuffix: document.querySelector('#streamerMmrGoalTargetSuffix'),
-  streamerMmrGoalDeltaPrefixWrap: document.querySelector('#streamerMmrGoalDeltaPrefixWrap'),
-  streamerMmrGoalDeltaPrefix: document.querySelector('#streamerMmrGoalDeltaPrefix'),
-  streamerMmrGoalDeltaSuffixWrap: document.querySelector('#streamerMmrGoalDeltaSuffixWrap'),
-  streamerMmrGoalDeltaSuffix: document.querySelector('#streamerMmrGoalDeltaSuffix'),
-  streamerMmrGoalCustomCssWrap: document.querySelector('#streamerMmrGoalCustomCssWrap'),
-  streamerMmrGoalCustomCss: document.querySelector('#streamerMmrGoalCustomCss'),
-  streamerGoalCssTools: document.querySelector('#streamerGoalCssTools'),
-  streamerGoalCssHint: document.querySelector('#streamerGoalCssHint'),
-  streamerGoalCssLabelButtons: document.querySelectorAll('[data-goal-css-label]'),
-  streamerGoalCssInsertButtons: document.querySelectorAll('[data-goal-css-insert]'),
-  streamerGoalCssSnippetButtons: document.querySelectorAll('[data-goal-css-snippet]'),
-  streamerMedalSourceWrap: document.querySelector('#streamerMedalSourceWrap'),
-  streamerMedalSource: document.querySelector('#streamerMedalSource'),
-  streamerMmrWrap: document.querySelector('#streamerMmrWrap'),
-  streamerMmr: document.querySelector('#streamerMmr'),
-  streamerGoalMmrWrap: document.querySelector('#streamerGoalMmrWrap'),
-  streamerGoalMmr: document.querySelector('#streamerGoalMmr'),
-  streamerGoalStartMmrWrap: document.querySelector('#streamerGoalStartMmrWrap'),
-  streamerGoalStartMmr: document.querySelector('#streamerGoalStartMmr'),
-  autoUpdateStreamerMmr: document.querySelector('#autoUpdateStreamerMmr'),
-  streamerMmrWinDeltaWrap: document.querySelector('#streamerMmrWinDeltaWrap'),
-  streamerMmrWinDelta: document.querySelector('#streamerMmrWinDelta'),
-  streamerMmrLossDeltaWrap: document.querySelector('#streamerMmrLossDeltaWrap'),
-  streamerMmrLossDelta: document.querySelector('#streamerMmrLossDelta'),
-  streamerStatsStatus: document.querySelector('#streamerStatsStatus'),
-  resetStreamerStats: document.querySelector('#resetStreamerStats'),
-  restoreStreamerStats: document.querySelector('#restoreStreamerStats'),
-  streamerAccountsWrap: document.querySelector('#streamerAccountsWrap'),
-  streamerAccountsTitle: document.querySelector('#streamerAccountsTitle'),
-  streamerAccountsSectionSummary: document.querySelector('#streamerAccountsSectionSummary'),
-  streamerAccountsHint: document.querySelector('#streamerAccountsHint'),
-  streamerSettingsAccountWrap: document.querySelector('#streamerSettingsAccountWrap'),
-  streamerSettingsAccount: document.querySelector('#streamerSettingsAccount'),
-  streamerAccountIdWrap: document.querySelector('#streamerAccountIdWrap'),
-  streamerAccountId: document.querySelector('#streamerAccountId'),
-  streamerAccountLabelWrap: document.querySelector('#streamerAccountLabelWrap'),
-  streamerAccountLabel: document.querySelector('#streamerAccountLabel'),
-  streamerAccountMmrWrap: document.querySelector('#streamerAccountMmrWrap'),
-  streamerAccountMmr: document.querySelector('#streamerAccountMmr'),
-  addStreamerAccount: document.querySelector('#addStreamerAccount'),
-  cancelStreamerAccountEdit: document.querySelector('#cancelStreamerAccountEdit'),
-  streamerAccountListCurrent: document.querySelector('#streamerAccountListCurrent'),
-  streamerAccountListId: document.querySelector('#streamerAccountListId'),
-  streamerAccountListLabel: document.querySelector('#streamerAccountListLabel'),
-  streamerAccountListMmr: document.querySelector('#streamerAccountListMmr'),
-  streamerAccountListSession: document.querySelector('#streamerAccountListSession'),
-  streamerAccountListActions: document.querySelector('#streamerAccountListActions'),
-  streamerAccountRows: document.querySelector('#streamerAccountRows'),
-  streamerMmrAutomationWrap: document.querySelector('#streamerMmrAutomationWrap'),
-  streamerMmrAutomationTitle: document.querySelector('#streamerMmrAutomationTitle'),
-  streamerMmrAutomationSectionSummary: document.querySelector('#streamerMmrAutomationSectionSummary'),
-  streamerMmrAutomationHint: document.querySelector('#streamerMmrAutomationHint'),
-  overlayPositionWrap: document.querySelector('#overlayPositionWrap'),
-  overlayPositionTitle: document.querySelector('#overlayPositionTitle'),
-  overlayPositionHint: document.querySelector('#overlayPositionHint'),
-  overlayPositionTargetWrap: document.querySelector('#overlayPositionTargetWrap'),
-  overlayPositionTarget: document.querySelector('#overlayPositionTarget'),
-  overlayPreviewBackgroundWrap: document.querySelector('#overlayPreviewBackgroundWrap'),
-  overlayPreviewBackground: document.querySelector('#overlayPreviewBackground'),
-  streamerStatsMenuPositionTitle: document.querySelector('#streamerStatsMenuPositionTitle'),
-  streamerStatsMenuX: document.querySelector('#streamerStatsMenuX'),
-  streamerStatsMenuY: document.querySelector('#streamerStatsMenuY'),
-  streamerStatsMenuXValue: document.querySelector('#streamerStatsMenuXValue'),
-  streamerStatsMenuYValue: document.querySelector('#streamerStatsMenuYValue'),
-  streamerStatsGamePositionTitle: document.querySelector('#streamerStatsGamePositionTitle'),
-  streamerStatsGameX: document.querySelector('#streamerStatsGameX'),
-  streamerStatsGameY: document.querySelector('#streamerStatsGameY'),
-  streamerStatsGameXValue: document.querySelector('#streamerStatsGameXValue'),
-  streamerStatsGameYValue: document.querySelector('#streamerStatsGameYValue'),
-  streamerMmrGoalMenuPositionTitle: document.querySelector('#streamerMmrGoalMenuPositionTitle'),
-  streamerMmrGoalMenuX: document.querySelector('#streamerMmrGoalMenuX'),
-  streamerMmrGoalMenuY: document.querySelector('#streamerMmrGoalMenuY'),
-  streamerMmrGoalMenuXValue: document.querySelector('#streamerMmrGoalMenuXValue'),
-  streamerMmrGoalMenuYValue: document.querySelector('#streamerMmrGoalMenuYValue'),
-  streamerMmrGoalGamePositionTitle: document.querySelector('#streamerMmrGoalGamePositionTitle'),
-  streamerMmrGoalGameX: document.querySelector('#streamerMmrGoalGameX'),
-  streamerMmrGoalGameY: document.querySelector('#streamerMmrGoalGameY'),
-  streamerMmrGoalGameXValue: document.querySelector('#streamerMmrGoalGameXValue'),
-  streamerMmrGoalGameYValue: document.querySelector('#streamerMmrGoalGameYValue'),
-  roshanTimerPositionTitle: document.querySelector('#roshanTimerPositionTitle'),
-  roshanTimerX: document.querySelector('#roshanTimerX'),
-  roshanTimerY: document.querySelector('#roshanTimerY'),
-  roshanTimerXValue: document.querySelector('#roshanTimerXValue'),
-  roshanTimerYValue: document.querySelector('#roshanTimerYValue'),
-  predictionOverlayPositionTitle: document.querySelector('#predictionOverlayPositionTitle'),
-  predictionOverlayX: document.querySelector('#predictionOverlayX'),
-  predictionOverlayY: document.querySelector('#predictionOverlayY'),
-  predictionOverlayXValue: document.querySelector('#predictionOverlayXValue'),
-  predictionOverlayYValue: document.querySelector('#predictionOverlayYValue'),
-  resetAllOverlayPositions: document.querySelector('#resetAllOverlayPositions'),
-  customNotablePlayersWrap: document.querySelector('#customNotablePlayersWrap'),
-  customNotablePlayersTitle: document.querySelector('#customNotablePlayersTitle'),
-  customNotablePlayersHint: document.querySelector('#customNotablePlayersHint'),
-  notablePlayerIdWrap: document.querySelector('#notablePlayerIdWrap'),
-  notablePlayerId: document.querySelector('#notablePlayerId'),
-  notablePlayerNameWrap: document.querySelector('#notablePlayerNameWrap'),
-  notablePlayerName: document.querySelector('#notablePlayerName'),
-  notablePlayerCountryWrap: document.querySelector('#notablePlayerCountryWrap'),
-  notablePlayerCountry: document.querySelector('#notablePlayerCountry'),
-  addNotablePlayer: document.querySelector('#addNotablePlayer'),
-  cancelNotablePlayerEdit: document.querySelector('#cancelNotablePlayerEdit'),
-  notablePlayerListId: document.querySelector('#notablePlayerListId'),
-  notablePlayerListName: document.querySelector('#notablePlayerListName'),
-  notablePlayerListCountry: document.querySelector('#notablePlayerListCountry'),
-  notablePlayerListActions: document.querySelector('#notablePlayerListActions'),
-  customNotablePlayersRows: document.querySelector('#customNotablePlayersRows'),
-  manualDraft: document.querySelector('#manualDraft'),
-  manualMinimap: document.querySelector('#manualMinimap'),
-  manualTopBar: document.querySelector('#manualTopBar'),
-  manualQueue: document.querySelector('#manualQueue'),
-  gameState: document.querySelector('#gameState'),
-  gameScreen: document.querySelector('#gameScreen'),
-  heroState: document.querySelector('#heroState'),
-  clockTime: document.querySelector('#clockTime'),
-  matchId: document.querySelector('#matchId'),
-  overlaySourceUrl: document.querySelector('#overlaySourceUrl'),
-  deploymentMode: document.querySelector('#deploymentMode'),
-  publicBaseUrl: document.querySelector('#publicBaseUrl'),
-  clientId: document.querySelector('#clientId'),
-  clientSecret: document.querySelector('#clientSecret'),
-  twitchChannelMode: document.querySelector('#twitchChannelMode'),
-  targetChannelLogin: document.querySelector('#targetChannelLogin'),
-  resolveTwitchChannel: document.querySelector('#resolveTwitchChannel'),
-  effectiveRedirectUri: document.querySelector('#effectiveRedirectUri'),
-  targetChannelStatus: document.querySelector('#targetChannelStatus'),
-  logoutTwitch: document.querySelector('#logoutTwitch'),
-  predictionForm: document.querySelector('#predictionForm'),
-  predictionTypeForm: document.querySelector('#predictionTypeForm'),
-  predictionWindow: document.querySelector('#predictionWindow'),
-  autoLockAtGameStart: document.querySelector('#autoLockAtGameStart'),
-  autoLockAtGameSecondsWrap: document.querySelector('#autoLockAtGameSecondsWrap'),
-  autoLockAtGameSeconds: document.querySelector('#autoLockAtGameSeconds'),
-  autoLockAtGameSecondsHint: document.querySelector('#autoLockAtGameSecondsHint'),
-  autoCreate: document.querySelector('#autoCreate'),
-  forceStreamOnline: document.querySelector('#forceStreamOnline'),
-  forceStreamOnlineHint: document.querySelector('#forceStreamOnlineHint'),
-  autoResolve: document.querySelector('#autoResolve'),
-  cancelUncontestedPrediction: document.querySelector('#cancelUncontestedPrediction'),
-  cancelUncontestedHint: document.querySelector('#cancelUncontestedHint'),
-  autoCancelInvalidGame: document.querySelector('#autoCancelInvalidGame'),
-  predictionSelectionMode: document.querySelector('#predictionSelectionMode'),
-  selectedPredictionType: document.querySelector('#selectedPredictionType'),
-  selectedPredictionTypeWrap: document.querySelector('#selectedPredictionTypeWrap'),
-  predictionTypes: document.querySelector('#predictionTypes'),
-  customPredictionForm: document.querySelector('#customPredictionForm'),
-  customPredictionName: document.querySelector('#customPredictionName'),
-  customPredictionCondition: document.querySelector('#customPredictionCondition'),
-  customPredictionMetric: document.querySelector('#customPredictionMetric'),
-  customPredictionMin: document.querySelector('#customPredictionMin'),
-  customPredictionMax: document.querySelector('#customPredictionMax'),
-  customPredictionMinMinute: document.querySelector('#customPredictionMinMinute'),
-  customPredictionMaxMinute: document.querySelector('#customPredictionMaxMinute'),
-  customPredictionTitle: document.querySelector('#customPredictionTitle'),
-  customPredictionYes: document.querySelector('#customPredictionYes'),
-  customPredictionNo: document.querySelector('#customPredictionNo'),
-  variableChips: document.querySelectorAll('.variable-chip'),
-  createPrediction: document.querySelector('#createPrediction'),
-  lockPrediction: document.querySelector('#lockPrediction'),
-  cancelPrediction: document.querySelector('#cancelPrediction'),
-  resolveWin: document.querySelector('#resolveWin'),
-  resolveLose: document.querySelector('#resolveLose'),
-  activePrediction: document.querySelector('#activePrediction'),
-  spectatorPredictionForm: document.querySelector('#spectatorPredictionForm'),
-  spectatorPredictionTypeForm: document.querySelector('#spectatorPredictionTypeForm'),
-  spectatorPredictionWindow: document.querySelector('#spectatorPredictionWindow'),
-  spectatorAutoLockAtGameStart: document.querySelector('#spectatorAutoLockAtGameStart'),
-  spectatorAutoLockAtGameSecondsWrap: document.querySelector('#spectatorAutoLockAtGameSecondsWrap'),
-  spectatorAutoLockAtGameSeconds: document.querySelector('#spectatorAutoLockAtGameSeconds'),
-  spectatorAutoLockAtGameSecondsHint: document.querySelector('#spectatorAutoLockAtGameSecondsHint'),
-  spectatorAutoCreate: document.querySelector('#spectatorAutoCreate'),
-  spectatorForceStreamOnline: document.querySelector('#spectatorForceStreamOnline'),
-  spectatorForceStreamOnlineHint: document.querySelector('#spectatorForceStreamOnlineHint'),
-  spectatorAutoResolve: document.querySelector('#spectatorAutoResolve'),
-  spectatorCancelUncontestedPrediction: document.querySelector('#spectatorCancelUncontestedPrediction'),
-  spectatorCancelUncontestedHint: document.querySelector('#spectatorCancelUncontestedHint'),
-  spectatorAutoCancelInvalidGame: document.querySelector('#spectatorAutoCancelInvalidGame'),
-  spectatorPredictionSelectionMode: document.querySelector('#spectatorPredictionSelectionMode'),
-  spectatorSelectedPredictionType: document.querySelector('#spectatorSelectedPredictionType'),
-  spectatorSelectedPredictionTypeWrap: document.querySelector('#spectatorSelectedPredictionTypeWrap'),
-  spectatorPredictionTypes: document.querySelector('#spectatorPredictionTypes'),
-  spectatorCustomPredictionForm: document.querySelector('#spectatorCustomPredictionForm'),
-  spectatorCustomPredictionName: document.querySelector('#spectatorCustomPredictionName'),
-  spectatorCustomPredictionCondition: document.querySelector('#spectatorCustomPredictionCondition'),
-  spectatorCustomPredictionMetric: document.querySelector('#spectatorCustomPredictionMetric'),
-  spectatorCustomPredictionMin: document.querySelector('#spectatorCustomPredictionMin'),
-  spectatorCustomPredictionMax: document.querySelector('#spectatorCustomPredictionMax'),
-  spectatorCustomPredictionMinMinute: document.querySelector('#spectatorCustomPredictionMinMinute'),
-  spectatorCustomPredictionMaxMinute: document.querySelector('#spectatorCustomPredictionMaxMinute'),
-  spectatorCustomPredictionTitle: document.querySelector('#spectatorCustomPredictionTitle'),
-  spectatorCustomPredictionYes: document.querySelector('#spectatorCustomPredictionYes'),
-  spectatorCustomPredictionNo: document.querySelector('#spectatorCustomPredictionNo'),
-  spectatorIntelTitle: document.querySelector('#spectatorIntelTitle'),
-  spectatorIntelHelp: document.querySelector('#spectatorIntelHelp'),
-  spectatorMatchIntelEnabled: document.querySelector('#spectatorMatchIntelEnabled'),
-  spectatorGameLabelEnabled: document.querySelector('#spectatorGameLabelEnabled'),
-  spectatorGameLabelTemplateWrap: document.querySelector('#spectatorGameLabelTemplateWrap'),
-  spectatorGameLabelTemplate: document.querySelector('#spectatorGameLabelTemplate'),
-  spectatorShowPlayerRanks: document.querySelector('#spectatorShowPlayerRanks'),
-  spectatorShowPlayerFlags: document.querySelector('#spectatorShowPlayerFlags'),
-  spectatorShowAegisTimer: document.querySelector('#spectatorShowAegisTimer'),
-  spectatorShowRoshanTimer: document.querySelector('#spectatorShowRoshanTimer'),
-  spectatorRankDisplayModeWrap: document.querySelector('#spectatorRankDisplayModeWrap'),
-  spectatorRankDisplayMode: document.querySelector('#spectatorRankDisplayMode'),
-  spectatorRankDisplayMinutesWrap: document.querySelector('#spectatorRankDisplayMinutesWrap'),
-  spectatorRankDisplayMinutes: document.querySelector('#spectatorRankDisplayMinutes'),
-  spectatorCreatePrediction: document.querySelector('#spectatorCreatePrediction'),
-  spectatorLockPrediction: document.querySelector('#spectatorLockPrediction'),
-  spectatorCancelPrediction: document.querySelector('#spectatorCancelPrediction'),
-  spectatorResolveWin: document.querySelector('#spectatorResolveWin'),
-  spectatorResolveLose: document.querySelector('#spectatorResolveLose'),
-  spectatorActivePrediction: document.querySelector('#spectatorActivePrediction'),
-  dotaPath: document.querySelector('#dotaPath'),
-  detectDota: document.querySelector('#detectDota'),
-  installGsi: document.querySelector('#installGsi'),
-  autoInstallUpdates: document.querySelector('#autoInstallUpdates'),
-  checkUpdates: document.querySelector('#checkUpdates'),
-  installUpdate: document.querySelector('#installUpdate'),
-  updateStatus: document.querySelector('#updateStatus'),
-  backupAll: document.querySelector('#backupAll'),
-  backupSections: document.querySelector('#backupSections'),
-  exportBackup: document.querySelector('#exportBackup'),
-  importBackupFile: document.querySelector('#importBackupFile'),
-  importBackupLabel: document.querySelector('#importBackupLabel'),
-  backupStatus: document.querySelector('#backupStatus'),
-  draftScreenshotAsset: document.querySelector('#draftScreenshotAsset'),
-  queueScreenshotAsset: document.querySelector('#queueScreenshotAsset'),
-  assetStatus: document.querySelector('#assetStatus'),
-  events: document.querySelector('#events')
-};
+const els = dashboard.controls();
 
 let snapshot = null;
 let lastTemplateInput = null;
@@ -411,279 +34,13 @@ const previewRankMedalThresholds = [
   { medal: 8, name: 'Immortal', minMmr: 5620, starStep: 0 }
 ];
 
-const overlayPositionKeys = ['streamerStatsMenu', 'streamerStatsGame', 'streamerMmrGoalMenu', 'streamerMmrGoalGame', 'roshanTimer', 'predictionOverlay'];
+const overlayPositionKeys = dashboard.resource('overlayPositionKeys');
 if (activeOverlayPositionKey === 'streamerMmrGoal') activeOverlayPositionKey = 'streamerMmrGoalGame';
 if (!overlayPositionKeys.includes(activeOverlayPositionKey)) activeOverlayPositionKey = 'streamerStatsGame';
-const streamerMmrGoalTemplates = ['classic', 'bubbles', 'neon', 'minimal', 'lightning', 'eye', 'scanner', 'shimmer', 'comet', 'aurora', 'pulse', 'segments', 'liquid', 'equalizer', 'heartbeat', 'sparks', 'glitch'];
-const streamerMmrGoalTemplateClasses = streamerMmrGoalTemplates.map((template) => `streamer-goal-template-${template}`);
-const streamerMmrGoalStyleDefaults = {
-  template: 'classic',
-  fillStart: '#63c9ff',
-  fillEnd: '#8df0a1',
-  track: '#101720',
-  accent: '#ffdf91',
-  text: '#f8f1df',
-  barHeight: 13,
-  barRadius: 7,
-  glow: 12,
-  animationSpeed: 1,
-  paddingTop: 10,
-  paddingRight: 10,
-  paddingBottom: 10,
-  paddingLeft: 10,
-  animated: true,
-  startPrefix: '',
-  startSuffix: ' → ',
-  currentPrefix: '',
-  currentSuffix: '',
-  targetPrefix: '/ ',
-  targetSuffix: '',
-  deltaPrefix: '+',
-  deltaSuffix: '',
-  customCss: ''
-};
-const streamerGoalCssSnippets = {
-  shine: `[data-goal-part="fill"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,.45) 45%, transparent 72%);
-  transform: translateX(-120%);
-  animation: goalCustomShine var(--goal-duration-custom-shine, 1.8s) ease-in-out infinite;
-}
-
-@keyframes goalCustomShine {
-  to { transform: translateX(120%); }
-}`,
-  bubbles: `[data-goal-part="fill"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 18% 55%, rgba(255,255,255,.5) 0 2px, transparent 3px),
-    radial-gradient(circle at 46% 35%, rgba(255,255,255,.32) 0 3px, transparent 4px),
-    radial-gradient(circle at 74% 62%, rgba(255,255,255,.38) 0 2px, transparent 3px);
-  background-size: 84px 22px;
-  animation: goalCustomBubbles var(--goal-duration-custom-bubbles, 2.4s) linear infinite;
-}
-
-@keyframes goalCustomBubbles {
-  to { background-position: 84px -22px; }
-}`,
-  marker: `[data-goal-part="bar"]::before {
-  content: "";
-  position: absolute;
-  left: 75%;
-  top: -5px;
-  width: 3px;
-  height: calc(100% + 10px);
-  border-radius: 99px;
-  background: var(--goal-accent);
-  box-shadow: 0 0 12px var(--goal-accent);
-}`,
-  frame: `[data-goal-part="root"] {
-  border: 1px solid rgba(255, 223, 145, .45);
-  box-shadow: 0 14px 36px rgba(0,0,0,.38), 0 0 24px rgba(255, 223, 145, .28);
-}
-
-[data-goal-part="bar"] {
-  outline: 1px solid rgba(255,255,255,.14);
-  outline-offset: 3px;
-}`,
-  pulse: `[data-goal-part="root"] {
-  animation: goalCustomPulse var(--goal-duration-custom-pulse, 1.8s) ease-in-out infinite;
-}
-
-@keyframes goalCustomPulse {
-  50% { filter: brightness(1.12) saturate(1.12); }
-}`,
-  separator: `[data-goal-part="meta"]::before {
-  content: "";
-  display: block;
-  width: 42px;
-  height: 2px;
-  border-radius: 99px;
-  background: var(--goal-accent);
-  box-shadow: 0 0 12px var(--goal-accent);
-}`,
-  lightning: `[data-goal-part="bar"] {
-  overflow: hidden;
-}
-
-[data-goal-part="fill"]::before {
-  content: "";
-  position: absolute;
-  inset: -42% 0;
-  background-image:
-    linear-gradient(10deg, transparent 0 40%, rgba(255,255,255,.95) 42% 43%, transparent 45% 100%),
-    linear-gradient(-7deg, transparent 0 50%, rgba(249,248,113,.9) 52% 54%, transparent 56% 100%),
-    linear-gradient(5deg, transparent 0 60%, rgba(99,201,255,.76) 62% 63%, transparent 65% 100%);
-  background-size: 96px 19px, 128px 23px, 72px 15px;
-  filter: drop-shadow(0 0 6px var(--goal-accent)) drop-shadow(0 0 10px #fff);
-  opacity: .82;
-  animation: goalCustomLightning var(--goal-duration-custom-diagonal, 1.15s) linear infinite;
-}
-
-[data-goal-part="fill"]::after {
-  opacity: .42;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
-  transform: translateX(-120%);
-  animation: goalCustomLightningSweep var(--goal-duration-custom-diagonal-sweep, 1.7s) ease-in-out infinite;
-}
-
-@keyframes goalCustomLightning {
-  0% { background-position: 0 4px, 18px 11px, 38px 1px; opacity: .38; }
-  18% { opacity: .95; }
-  42% { opacity: .48; }
-  63% { opacity: .9; }
-  100% { background-position: 192px 4px, -110px 11px, 146px 1px; opacity: .38; }
-}
-
-@keyframes goalCustomLightningSweep {
-  0% { transform: translateX(-120%); opacity: 0; }
-  35% { opacity: .5; }
-  70%, 100% { transform: translateX(120%); opacity: 0; }
-}`,
-  eye: `[data-goal-part="bar"] {
-  position: relative;
-  overflow: hidden;
-}
-
-[data-goal-part="bar"]::before,
-[data-goal-part="bar"]::after {
-  content: "";
-  position: absolute;
-  left: -5%;
-  z-index: 3;
-  width: 110%;
-  height: 60%;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at center, rgba(255,255,255,.16), transparent 62%),
-    rgba(2, 4, 8, .82);
-  box-shadow: 0 0 12px rgba(255,255,255,.16);
-  opacity: 0;
-  animation: goalCustomEyeClose var(--goal-duration-custom-eye, 3.8s) ease-in-out infinite;
-}
-
-[data-goal-part="bar"]::before {
-  top: -58%;
-  border-radius: 0 0 50% 50%;
-  --goal-eye-close-y: 90%;
-}
-
-[data-goal-part="bar"]::after {
-  bottom: -58%;
-  border-radius: 50% 50% 0 0;
-  --goal-eye-close-y: -90%;
-}
-
-@keyframes goalCustomEyeClose {
-  0%, 68%, 100% { transform: translateY(0); opacity: 0; }
-  76%, 88% { transform: translateY(var(--goal-eye-close-y)); opacity: 1; }
-}`,
-  scanner: `[data-goal-part="bar"] {
-  position: relative;
-  overflow: hidden;
-}
-
-[data-goal-part="bar"]::after {
-  content: "";
-  position: absolute;
-  inset: -45% auto -45% -28%;
-  z-index: 3;
-  width: 24%;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);
-  filter: blur(1px);
-  mix-blend-mode: screen;
-  animation: goalCustomScanner var(--goal-duration-custom-scanner, 2.6s) linear infinite;
-}
-
-@keyframes goalCustomScanner {
-  to { transform: translateX(560%); }
-}`,
-  sparks: `[data-goal-part="fill"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 12% 70%, rgba(255,255,255,.9) 0 1px, transparent 2px),
-    radial-gradient(circle at 34% 35%, var(--goal-accent) 0 2px, transparent 3px),
-    radial-gradient(circle at 61% 62%, rgba(255,255,255,.7) 0 1px, transparent 2px),
-    radial-gradient(circle at 84% 28%, var(--goal-fill-end) 0 2px, transparent 3px);
-  background-size: 118px 24px;
-  filter: drop-shadow(0 0 6px var(--goal-accent));
-  opacity: .85;
-  animation: goalCustomSparks var(--goal-duration-custom-sparks, 1.7s) linear infinite;
-}
-
-@keyframes goalCustomSparks {
-  to { background-position: 118px -24px; }
-}`,
-  glitch: `[data-goal-part="meta"],
-[data-goal-part="kpis"],
-[data-goal-part="percent"] {
-  animation: goalCustomGlitch var(--goal-duration-custom-glitch, 2.8s) steps(1, end) infinite;
-}
-
-@keyframes goalCustomGlitch {
-  0%, 84%, 100% { transform: translate(0, 0); text-shadow: 0 2px 3px #000, 0 0 5px #000; }
-  86% { transform: translate(2px, -1px); text-shadow: -2px 0 #00e5ff, 2px 0 #ff3b6b; }
-  88% { transform: translate(-2px, 1px); text-shadow: 2px 0 #00e5ff, -2px 0 #ff3b6b; }
-  90% { transform: translate(1px, 0); text-shadow: 0 0 9px var(--goal-accent); }
-}`
-};
-const overlayPreviewBoxes = {
-  streamerStatsMenu: {
-    left: 1276,
-    top: 18,
-    width: 170,
-    height: 116,
-    anchor: { x: 24, y: 0 },
-    visible: { width: 124, height: 92 }
-  },
-  streamerStatsGame: {
-    left: 1390,
-    top: 922,
-    width: 260,
-    height: 150,
-    anchor: { x: 52, y: 0 },
-    visible: { width: 150, height: 112 }
-  },
-  streamerMmrGoalMenu: {
-    left: 390,
-    top: 132,
-    width: 420,
-    height: 88,
-    anchor: { x: 0, y: 0 },
-    visible: { width: 420, height: 88 }
-  },
-  streamerMmrGoalGame: {
-    left: 1110,
-    top: 812,
-    width: 420,
-    height: 88,
-    anchor: { x: 0, y: 0 },
-    visible: { width: 420, height: 88 }
-  },
-  roshanTimer: {
-    left: 318,
-    top: 6,
-    width: 145,
-    height: 34,
-    anchor: { x: 0, y: 0 },
-    visible: { width: 145, height: 34 }
-  },
-  predictionOverlay: {
-    left: 610,
-    top: 104,
-    width: 700,
-    height: 96,
-    anchor: { x: 0, y: 0 },
-    visible: { width: 700, height: 96 }
-  }
-};
+const streamerMmrGoalTemplates = dashboard.resource('streamerMmrGoalTemplates');
+const streamerMmrGoalStyleDefaults = dashboard.resource('streamerMmrGoalStyleDefaults');
+const streamerGoalCssSnippets = dashboard.resource('streamerGoalCssSnippets');
+const overlayPreviewBoxes = dashboard.resource('overlayPreviewBoxes');
 
 if (!overlayPositionKeys.includes(activeOverlayPositionKey)) {
   activeOverlayPositionKey = 'streamerStatsGame';
@@ -713,23 +70,9 @@ document.querySelectorAll('[data-collapsible-section]').forEach((section) => {
 let currentLang = resolveLanguage('auto');
 let currentLanguageSetting = 'auto';
 
-const builtinPredictionTypeDefs = [
-  { type: 'win_loss', labelKey: 'typeWinLoss', descriptionKey: 'descWinLoss', ranges: [] },
-  { type: 'streamer_kills', labelKey: 'typeKills', descriptionKey: 'descKills', ranges: ['min', 'max'] },
-  { type: 'streamer_deaths', labelKey: 'typeDeaths', descriptionKey: 'descDeaths', ranges: ['min', 'max'] },
-  { type: 'streamer_assists', labelKey: 'typeAssists', descriptionKey: 'descAssists', ranges: ['min', 'max'] },
-  { type: 'no_death_until', labelKey: 'typeNoDeath', descriptionKey: 'descNoDeath', ranges: ['minMinute', 'maxMinute'] },
-  { type: 'last_hits_by_minute', labelKey: 'typeLastHits', descriptionKey: 'descLastHits', ranges: ['min', 'max', 'minMinute', 'maxMinute'] }
-];
+const builtinPredictionTypeDefs = dashboard.resource('builtinPredictionTypeDefs');
 
-const spectatorBuiltinPredictionTypeDefs = [
-  { type: 'radiant_win', labelKey: 'typeRadiantWin', descriptionKey: 'descRadiantWin', ranges: [] },
-  { type: 'dire_win', labelKey: 'typeDireWin', descriptionKey: 'descDireWin', ranges: [] },
-  { type: 'game_duration_at_least', labelKey: 'typeGameDuration', descriptionKey: 'descGameDuration', ranges: ['minMinute', 'maxMinute'] },
-  { type: 'total_kills_by_minute', labelKey: 'typeTotalKillsMinute', descriptionKey: 'descTotalKillsMinute', ranges: ['min', 'max', 'minMinute', 'maxMinute'] },
-  { type: 'radiant_kills_by_minute', labelKey: 'typeRadiantKillsMinute', descriptionKey: 'descRadiantKillsMinute', ranges: ['min', 'max', 'minMinute', 'maxMinute'] },
-  { type: 'dire_kills_by_minute', labelKey: 'typeDireKillsMinute', descriptionKey: 'descDireKillsMinute', ranges: ['min', 'max', 'minMinute', 'maxMinute'] }
-];
+const spectatorBuiltinPredictionTypeDefs = dashboard.resource('spectatorBuiltinPredictionTypeDefs');
 
 const predictionEditorStates = {
   own: { defs: [...builtinPredictionTypeDefs], controlKey: '' },
@@ -739,24 +82,16 @@ const predictionEditorStates = {
 buildPredictionTypeControls('own');
 buildPredictionTypeControls('spectator');
 setActivePage(activePage);
-syncBackupSectionToggles();
+dashboard.backup_checks(true);
 
-const stream = new EventSource('/api/events');
-stream.onmessage = (event) => {
-  snapshot = JSON.parse(event.data);
+const stream = dashboard.subscribe((data) => {
+  snapshot = data;
   render(snapshot);
-  refreshAssets();
-};
+  dashboard.refresh_assets(false);
+});
 
-async function api(path, body = null, method = 'POST') {
-  const res = await fetch(path, {
-    method,
-    headers: body ? { 'content-type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : null
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
-  return json;
+function api(path, body = null, method = 'POST') {
+  return dashboard.request(path, body, method);
 }
 
 function setActivePage(page) { activePage = dashboard.activate_page(page); }
@@ -893,77 +228,9 @@ function setLabelText(label, text) { dashboard.label_text(label, text); }
 function setOptionText(select, value, text) { dashboard.option_text(select, value, text); }
 function setPrefixText(container, text) { dashboard.prefix_text(container, text); }
 
-function applyConditionOptions(select) {
-  if (!select) return;
-  const current = select.value || 'game_duration_at_least';
-  select.innerHTML = '';
-  [
-    ['game_duration_at_least', 'conditionGameDuration'],
-    ['metric_reaches_target', 'conditionReachTarget'],
-    ['metric_by_minute', 'conditionByMinute']
-  ].forEach(([value, key]) => {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = t(key);
-    select.append(option);
-  });
-  select.value = [...select.options].some((option) => option.value === current)
-    ? current
-    : (select.options[0]?.value || '');
-}
+function applyConditionOptions(select) { dashboard.options(select, currentLang, 'own', true); }
 
-function applyMetricOptions(select, profile = 'own') {
-  if (!select) return;
-  const current = select.value || 'clock_minutes';
-  select.innerHTML = '';
-  metricOptionDefs(profile).forEach(([value, key]) => {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = t(key);
-    select.append(option);
-  });
-  select.value = current;
-}
-
-function metricOptionDefs(profile = 'own') {
-  const base = [
-    ['clock_minutes', 'metricClockMinutes'],
-    ['kills', 'metricKills'],
-    ['deaths', 'metricDeaths'],
-    ['assists', 'metricAssists'],
-    ['last_hits', 'metricLastHits'],
-    ['denies', 'metricDenies'],
-    ['level', 'metricLevel'],
-    ['team_kills', 'metricTeamKills'],
-    ['team_deaths', 'metricTeamDeaths'],
-    ['team_assists', 'metricTeamAssists'],
-    ['enemy_kills', 'metricEnemyKills'],
-    ['enemy_deaths', 'metricEnemyDeaths'],
-    ['enemy_assists', 'metricEnemyAssists'],
-    ['total_kills', 'metricTotalKills'],
-    ['total_deaths', 'metricTotalDeaths'],
-    ['total_assists', 'metricTotalAssists']
-  ];
-  if (profile !== 'spectator') return base;
-  return [
-    ['clock_minutes', 'metricClockMinutes'],
-    ['radiant_kills', 'metricRadiantKills'],
-    ['radiant_deaths', 'metricRadiantDeaths'],
-    ['radiant_assists', 'metricRadiantAssists'],
-    ['dire_kills', 'metricDireKills'],
-    ['dire_deaths', 'metricDireDeaths'],
-    ['dire_assists', 'metricDireAssists'],
-    ['total_kills', 'metricTotalKills'],
-    ['total_deaths', 'metricTotalDeaths'],
-    ['total_assists', 'metricTotalAssists']
-  ];
-}
-
-function metricOptionsHtml(profile = 'own') {
-  return metricOptionDefs(profile)
-    .map(([value, key]) => `<option value="${value}">${t(key)}</option>`)
-    .join('');
-}
+function applyMetricOptions(select, profile = 'own') { dashboard.options(select, currentLang, profile, false); }
 
 function renderAppVersion(version, update = null) {
   if (!els.appVersion) return;
@@ -1250,51 +517,7 @@ function updatePredictionAutoLockVisibility(ctx) {
 
 function buildPredictionTypeControls(profile = 'own') {
   const ctx = predictionEditor(profile);
-  if (!ctx.selectedType || !ctx.typesRoot) return;
-  ctx.selectedType.innerHTML = '';
-  ctx.typesRoot.innerHTML = '';
-  for (const def of ctx.state.defs) {
-    const option = document.createElement('option');
-    option.value = def.type;
-    option.textContent = def.label || t(def.labelKey);
-    ctx.selectedType.append(option);
-
-    const card = document.createElement('section');
-    card.className = 'prediction-type';
-    card.dataset.type = def.type;
-    card.dataset.custom = def.custom ? 'true' : 'false';
-    card.innerHTML = `
-      <div class="prediction-type-header">
-        <div>
-          <h3 data-type-title></h3>
-          <p data-type-description></p>
-        </div>
-        <div class="prediction-type-actions">
-          <button type="button" class="danger-icon" data-delete-template title="${t('deleteTemplate')}" ${def.savedCustom ? '' : 'hidden'}>x</button>
-          <label class="check"><input data-field="enabled" type="checkbox"> ${t('enabled')}</label>
-        </div>
-      </div>
-      <div class="prediction-preview">
-        <span data-preview-label>${t('preview')}</span>
-        <strong data-preview-title>-</strong>
-        <small><b data-preview-yes>${t('yes')}</b> / <b data-preview-no>${t('no')}</b></small>
-      </div>
-      <div class="prediction-type-grid">
-        <label data-field-label="weight">${t('weight')}<input data-field="weight" type="number" min="1" max="100"></label>
-        ${def.custom ? `<label data-field-label="condition">${t('condition')}<select data-field="condition"><option value="game_duration_at_least">${t('conditionGameDuration')}</option><option value="metric_reaches_target">${t('conditionReachTarget')}</option><option value="metric_by_minute">${t('conditionByMinute')}</option></select></label>` : ''}
-        ${def.custom ? `<label data-field-label="metric">${t('metric')}<select data-field="metric">${metricOptionsHtml(ctx.profile)}</select></label>` : ''}
-        ${def.ranges.includes('min') ? `<label data-field-label="min">${t('targetFrom')}<input data-field="min" type="number" min="0" max="999"></label>` : ''}
-        ${def.ranges.includes('max') ? `<label data-field-label="max">${t('targetTo')}<input data-field="max" type="number" min="0" max="999"></label>` : ''}
-        ${def.ranges.includes('minMinute') ? `<label data-field-label="minMinute">${t('minuteFrom')}<input data-field="minMinute" type="number" min="1" max="180"></label>` : ''}
-        ${def.ranges.includes('maxMinute') ? `<label data-field-label="maxMinute">${t('minuteTo')}<input data-field="maxMinute" type="number" min="1" max="180"></label>` : ''}
-        <label class="full" data-field-label="titleTemplate">${t('title')}<input data-field="titleTemplate" maxlength="120"></label>
-        <label data-field-label="yesTitle">${t('yesOutcome')}<input data-field="yesTitle" maxlength="25"></label>
-        <label data-field-label="noTitle">${t('noOutcome')}<input data-field="noTitle" maxlength="25"></label>
-      </div>
-    `;
-    ctx.typesRoot.append(card);
-  }
-  applyPredictionTypeLanguage(profile);
+  dashboard.prediction_cards(ctx.typesRoot, ctx.selectedType, JSON.stringify(ctx.state.defs), currentLang, profile, true);
 }
 
 function syncPredictionTypeDefinitions(predictions, profile = 'own') {
@@ -1316,144 +539,25 @@ function syncPredictionTypeDefinitions(predictions, profile = 'own') {
 }
 
 function applyPredictionTypeLanguage(profile = null) {
-  const profiles = profile ? [profile] : predictionProfiles();
-  for (const currentProfile of profiles) {
-    const ctx = predictionEditor(currentProfile);
-    if (!ctx.selectedType || !ctx.typesRoot) continue;
-    for (const def of ctx.state.defs) {
-    const option = ctx.selectedType.querySelector(`option[value="${def.type}"]`);
-    if (option) option.textContent = def.label || t(def.labelKey);
-    const card = ctx.typesRoot.querySelector(`[data-type="${def.type}"]`);
-    if (!card) continue;
-    card.querySelector('[data-type-title]').textContent = def.label || t(def.labelKey);
-    card.querySelector('[data-type-description]').textContent = t(def.descriptionKey);
-    setLabelText(card.querySelector('[data-field="enabled"]').closest('label'), t('enabled'));
-    const deleteButton = card.querySelector('[data-delete-template]');
-    if (deleteButton) {
-      deleteButton.title = t('deleteTemplate');
-      deleteButton.setAttribute('aria-label', t('deleteTemplate'));
-    }
-    const fieldLabels = {
-      weight: 'weight',
-      condition: 'condition',
-      metric: 'metric',
-      min: 'targetFrom',
-      max: 'targetTo',
-      minMinute: 'minuteFrom',
-      maxMinute: 'minuteTo',
-      titleTemplate: 'title',
-      yesTitle: 'yesOutcome',
-      noTitle: 'noOutcome'
-    };
-    for (const [field, key] of Object.entries(fieldLabels)) {
-      setLabelText(card.querySelector(`[data-field-label="${field}"]`), t(key));
-    }
-    setOptionText(card.querySelector('[data-field="condition"]'), 'game_duration_at_least', t('conditionGameDuration'));
-    setOptionText(card.querySelector('[data-field="condition"]'), 'metric_reaches_target', t('conditionReachTarget'));
-    setOptionText(card.querySelector('[data-field="condition"]'), 'metric_by_minute', t('conditionByMinute'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'clock_minutes', t('metricClockMinutes'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'kills', t('metricKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'deaths', t('metricDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'assists', t('metricAssists'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'last_hits', t('metricLastHits'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'denies', t('metricDenies'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'level', t('metricLevel'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'team_kills', t('metricTeamKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'team_deaths', t('metricTeamDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'team_assists', t('metricTeamAssists'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'enemy_kills', t('metricEnemyKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'enemy_deaths', t('metricEnemyDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'enemy_assists', t('metricEnemyAssists'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'radiant_kills', t('metricRadiantKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'radiant_deaths', t('metricRadiantDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'radiant_assists', t('metricRadiantAssists'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'dire_kills', t('metricDireKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'dire_deaths', t('metricDireDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'dire_assists', t('metricDireAssists'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'total_kills', t('metricTotalKills'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'total_deaths', t('metricTotalDeaths'));
-    setOptionText(card.querySelector('[data-field="metric"]'), 'total_assists', t('metricTotalAssists'));
-    const previewLabel = card.querySelector('[data-preview-label]');
-    if (previewLabel) previewLabel.textContent = t('preview');
-    updateCustomConditionFieldVisibility(card);
-    }
+  for (const p of profile ? [profile] : predictionProfiles()) {
+    const ctx = predictionEditor(p);
+    dashboard.prediction_cards(ctx.typesRoot, ctx.selectedType, JSON.stringify(ctx.state.defs), currentLang, p, false);
   }
 }
 
 function renderPredictionTypes(types, profile = 'own') {
   const ctx = predictionEditor(profile);
-  const customById = Object.fromEntries((snapshot?.config?.[ctx.configKey]?.customTemplates || []).map((template) => [template.id, template]));
-  for (const def of ctx.state.defs) {
-    const config = types[def.type] || customById[def.type] || {};
-    const card = ctx.typesRoot.querySelector(`[data-type="${def.type}"]`);
-    if (!card) continue;
-    setTypeField(card, 'enabled', config.enabled !== false);
-    setTypeField(card, 'weight', config.weight ?? 1);
-    setTypeField(card, 'condition', config.condition || 'game_duration_at_least');
-    setTypeField(card, 'metric', config.metric || 'clock_minutes');
-    setTypeField(card, 'min', config.min ?? 0);
-    setTypeField(card, 'max', config.max ?? config.min ?? 0);
-    setTypeField(card, 'minMinute', config.minMinute ?? 10);
-    setTypeField(card, 'maxMinute', config.maxMinute ?? config.minMinute ?? 10);
-    setTypeField(card, 'titleTemplate', config.titleTemplate || '');
-    updateCustomConditionFieldVisibility(card);
-    setTypeField(card, 'yesTitle', config.yesTitle || 'Да');
-    setTypeField(card, 'noTitle', config.noTitle || 'Нет');
-  }
-}
-
-function setTypeField(card, field, value) {
-  const input = card.querySelector(`[data-field="${field}"]`);
-  if (!input || document.activeElement === input) return;
-  if (input.type === 'checkbox') input.checked = Boolean(value);
-  else input.value = value;
+  dashboard.prediction_values(ctx.typesRoot, JSON.stringify(types || {}), JSON.stringify(snapshot?.config?.[ctx.configKey]?.customTemplates || []));
 }
 
 function collectPredictionTypes(profile = 'own') {
   const ctx = predictionEditor(profile);
-  const types = {};
-  for (const def of ctx.state.defs) {
-    if (def.savedCustom) continue;
-    const card = ctx.typesRoot.querySelector(`[data-type="${def.type}"]`);
-    types[def.type] = {
-      enabled: getTypeField(card, 'enabled'),
-      weight: Number(getTypeField(card, 'weight')),
-      condition: String(getTypeField(card, 'condition') || ''),
-      metric: String(getTypeField(card, 'metric') || ''),
-      titleTemplate: String(getTypeField(card, 'titleTemplate')).trim(),
-      yesTitle: String(getTypeField(card, 'yesTitle')).trim(),
-      noTitle: String(getTypeField(card, 'noTitle')).trim()
-    };
-    for (const field of ['min', 'max', 'minMinute', 'maxMinute']) {
-      const value = getTypeField(card, field);
-      if (value !== null) types[def.type][field] = Number(value);
-    }
-  }
-  return types;
+  return JSON.parse(dashboard.collect_predictions(ctx.typesRoot, JSON.stringify(ctx.state.defs), false));
 }
 
 function collectCustomPredictionTemplates(profile = 'own') {
   const ctx = predictionEditor(profile);
-  return ctx.state.defs.filter((def) => def.savedCustom).map((def) => {
-    const card = ctx.typesRoot.querySelector(`[data-type="${def.type}"]`);
-    const min = Number(getTypeField(card, 'min') || 0);
-    const minMinute = Number(getTypeField(card, 'minMinute') || 10);
-    return {
-      id: def.type,
-      label: def.label || String(getTypeField(card, 'titleTemplate') || def.type).slice(0, 60),
-      enabled: getTypeField(card, 'enabled'),
-      weight: Number(getTypeField(card, 'weight') || 1),
-      condition: String(getTypeField(card, 'condition') || 'game_duration_at_least'),
-      metric: String(getTypeField(card, 'metric') || 'clock_minutes'),
-      min,
-      max: Number(getTypeField(card, 'max') || min),
-      minMinute,
-      maxMinute: Number(getTypeField(card, 'maxMinute') || minMinute),
-      titleTemplate: String(getTypeField(card, 'titleTemplate') || '').trim(),
-      yesTitle: String(getTypeField(card, 'yesTitle') || '').trim(),
-      noTitle: String(getTypeField(card, 'noTitle') || '').trim()
-    };
-  });
+  return JSON.parse(dashboard.collect_predictions(ctx.typesRoot, JSON.stringify(ctx.state.defs), true));
 }
 
 function removeCustomTemplate(type, profile = 'own') {
@@ -1513,22 +617,7 @@ function typeConfigFromCard(card) {
   };
 }
 
-function updateCustomConditionFieldVisibility(card) {
-  if (!card || card.dataset.custom !== 'true') return;
-  const condition = String(getTypeField(card, 'condition') || 'game_duration_at_least');
-  const metricWrap = card.querySelector('[data-field-label="metric"]');
-  const minWrap = card.querySelector('[data-field-label="min"]');
-  const maxWrap = card.querySelector('[data-field-label="max"]');
-  const minMinuteWrap = card.querySelector('[data-field-label="minMinute"]');
-  const maxMinuteWrap = card.querySelector('[data-field-label="maxMinute"]');
-  const isDuration = condition === 'game_duration_at_least';
-  const usesMinute = condition === 'game_duration_at_least' || condition === 'metric_by_minute';
-  if (metricWrap) metricWrap.hidden = isDuration;
-  if (minWrap) minWrap.hidden = isDuration;
-  if (maxWrap) maxWrap.hidden = isDuration;
-  if (minMinuteWrap) minMinuteWrap.hidden = !usesMinute;
-  if (maxMinuteWrap) maxMinuteWrap.hidden = !usesMinute;
-}
+function updateCustomConditionFieldVisibility(card) { dashboard.condition_fields(card); }
 
 function updateCustomBuilderFieldVisibility() {
   const profile = predictionProfileFromElement(document.activeElement) || 'own';
@@ -1977,7 +1066,6 @@ function renderStreamerStatsPreview(stats, settings, selectedAccountId = '') {
 
 function renderStreamerGoalPreview(stats, settings, selectedAccountId = '') {
   const goal = streamerGoalPreviewState(stats, settings, selectedAccountId);
-  applyStreamerGoalCustomCss(streamerMmrGoalStyleFromSettings(settings).customCss);
   applyStreamerGoalPreview(els.streamerGoalPreview, goal, settings);
   const overlayGoal = streamerOverlayGoalPreviewState(stats, settings);
   document.querySelectorAll('.overlay-position-item.streamer-goal-preview').forEach((preview) => {
@@ -2040,80 +1128,7 @@ async function resetStreamerGoalRecordForSelectedAccount() {
 }
 
 function applyStreamerGoalPreview(root, goal, settings) {
-  if (!root) return;
-  const previewRoot = root.classList?.contains('streamer-goal-preview')
-    ? root
-    : root.querySelector('.streamer-goal-preview') || root;
-  const goalStyle = applyStreamerGoalPreviewStyle(previewRoot, settings);
-  const percent = previewRoot.querySelector('#streamerGoalPreviewPercent, [data-goal-preview=\"percent\"]') || previewRoot.querySelector('.streamer-goal-preview-bar b');
-  const bar = previewRoot.querySelector('#streamerGoalPreviewBar, [data-goal-preview=\"bar\"]') || previewRoot.querySelector('.streamer-goal-preview-bar');
-  const fill = previewRoot.querySelector('#streamerGoalPreviewFill, [data-goal-preview=\"fill\"]') || previewRoot.querySelector('.streamer-goal-preview-bar span');
-  const current = previewRoot.querySelector('#streamerGoalPreviewCurrent, [data-goal-preview=\"current\"]') || previewRoot.querySelector('.streamer-goal-preview-meta b');
-  const start = previewRoot.querySelector('#streamerGoalPreviewStart, [data-goal-preview=\"start\"]') || previewRoot.querySelector('[data-goal-part="start"]');
-  const target = previewRoot.querySelector('#streamerGoalPreviewTarget, [data-goal-preview=\"target\"]') || previewRoot.querySelector('[data-goal-part="target"]') || previewRoot.querySelector('.streamer-goal-preview-meta span');
-  const delta = previewRoot.querySelector('#streamerGoalPreviewDelta, [data-goal-preview=\"delta\"]') || previewRoot.querySelector('.streamer-goal-preview-meta em');
-  const record = previewRoot.querySelector('#streamerGoalPreviewRecord, [data-goal-preview=\"record\"]') || previewRoot.querySelector('.streamer-goal-preview-kpis span:nth-child(1)');
-  const winRate = previewRoot.querySelector('#streamerGoalPreviewWinRate, [data-goal-preview=\"winrate\"]') || previewRoot.querySelector('.streamer-goal-preview-kpis span:nth-child(2)');
-  const eta = previewRoot.querySelector('#streamerGoalPreviewEta, [data-goal-preview=\"eta\"]') || previewRoot.querySelector('.streamer-goal-preview-kpis span:nth-child(3)');
-  const hasGoal = Number(goal?.targetMmr || 0) > 0;
-  previewRoot.dataset.empty = hasGoal ? 'false' : 'true';
-  previewRoot.dataset.backgroundHidden = settings.showStreamerMmrGoalBackground === false ? 'true' : 'false';
-  previewRoot.classList.toggle('complete', hasGoal && Number(goal?.remainingMmr || 0) <= 0);
-  setTextContent(percent, `${formatGoalPercent(goal?.progress || 0)}%`);
-  setTextContent(current, formatGoalText(goalStyle.currentPrefix, formatStreamerMmr(goal?.currentMmr || 0), goalStyle.currentSuffix));
-  setTextContent(start, formatGoalText(goalStyle.startPrefix, formatStreamerMmr(goal?.startMmr || 0), goalStyle.startSuffix));
-  setTextContent(target, formatGoalText(goalStyle.targetPrefix, formatStreamerMmr(goal?.targetMmr || 0), goalStyle.targetSuffix));
-  setTextContent(delta, hasGoal
-    ? goal.remainingMmr > 0
-      ? formatGoalText(goalStyle.deltaPrefix, formatStreamerMmr(goal.remainingMmr), goalStyle.deltaSuffix)
-      : 'DONE'
-    : formatGoalText(goalStyle.deltaPrefix, '0', goalStyle.deltaSuffix));
-  setTextContent(record, `W ${goal?.wins || 0} - L ${goal?.losses || 0}`);
-  setTextContent(winRate, goal?.winRate !== null && goal?.winRate !== undefined ? `${formatGoalPercent(goal.winRate)}% WR` : '- WR');
-  setTextContent(eta, hasGoal ? goal.remainingMmr > 0 ? `${goal.requiredWins || 0}W` : 'DONE' : '0W');
-  if (fill) fill.style.width = `${Math.max(0, Math.min(100, Number(goal?.progress || 0)))}%`;
-  toggleHidden(bar, settings.showStreamerMmrGoalProgress === false);
-  toggleHidden(percent, settings.showStreamerMmrGoalProgress === false);
-  toggleHidden(current, settings.showStreamerMmrGoalCurrent === false);
-  toggleHidden(start, settings.showStreamerMmrGoalStart !== true);
-  toggleHidden(target, settings.showStreamerMmrGoalTarget === false);
-  toggleHidden(delta, settings.showStreamerMmrGoalDelta === false);
-  toggleHidden(record, settings.showStreamerMmrGoalRecord === false);
-  toggleHidden(winRate, settings.showStreamerMmrGoalWinRate === false);
-  toggleHidden(eta, settings.showStreamerMmrGoalEta === false);
-  const metaHidden = settings.showStreamerMmrGoalCurrent === false
-    && settings.showStreamerMmrGoalStart !== true
-    && settings.showStreamerMmrGoalTarget === false
-    && settings.showStreamerMmrGoalDelta === false;
-  const kpisHidden = settings.showStreamerMmrGoalRecord === false
-    && settings.showStreamerMmrGoalWinRate === false
-    && settings.showStreamerMmrGoalEta === false;
-  toggleHidden(current?.parentElement, metaHidden);
-  toggleHidden(record?.parentElement, kpisHidden);
-}
-
-function applyStreamerGoalPreviewStyle(root, settings) {
-  if (!root) return;
-  const style = streamerMmrGoalStyleFromSettings(settings);
-  root.classList.remove(...streamerMmrGoalTemplateClasses);
-  root.classList.add(`streamer-goal-template-${style.template}`);
-  root.dataset.animated = style.animated ? 'true' : 'false';
-  root.style.setProperty('--goal-fill-start', style.fillStart);
-  root.style.setProperty('--goal-fill-end', style.fillEnd);
-  root.style.setProperty('--goal-track', style.track);
-  root.style.setProperty('--goal-accent', style.accent);
-  root.style.setProperty('--goal-text', style.text);
-  root.style.setProperty('--goal-bar-height', `${style.barHeight}px`);
-  root.style.setProperty('--goal-bar-radius', `${style.barRadius}px`);
-  root.style.setProperty('--goal-glow', `${style.glow}px`);
-  root.style.setProperty('--goal-padding-top', `${style.paddingTop}px`);
-  root.style.setProperty('--goal-padding-right', `${style.paddingRight}px`);
-  root.style.setProperty('--goal-padding-bottom', `${style.paddingBottom}px`);
-  root.style.setProperty('--goal-padding-left', `${style.paddingLeft}px`);
-  root.style.setProperty('--goal-animation-scale', formatGoalAnimationScale(style.animationSpeed));
-  applyGoalAnimationDurationProperties(root, style.animationSpeed);
-  root.dataset.goalPart = root.dataset.goalPart || 'root';
-  return style;
+  dashboard.draw_goal(root, JSON.stringify(goal || {}), JSON.stringify(settings || {}));
 }
 
 function streamerMmrGoalStyleFromSettings(settings = {}) {
@@ -2146,25 +1161,6 @@ function streamerMmrGoalStyleFromSettings(settings = {}) {
     deltaSuffix: normalizeGoalTextPart(settings.streamerMmrGoalDeltaSuffix, streamerMmrGoalStyleDefaults.deltaSuffix),
     customCss: normalizeGoalCustomCss(settings.streamerMmrGoalCustomCss)
   };
-}
-
-function applyStreamerGoalCustomCss(css) {
-  const id = 'streamerGoalCustomCssStyle';
-  let style = document.querySelector(`#${id}`);
-  if (!css) {
-    style?.remove();
-    return;
-  }
-  if (!style) {
-    style = document.createElement('style');
-    style.id = id;
-    document.head.append(style);
-  }
-  if (style.textContent !== css) style.textContent = css;
-}
-
-function formatGoalText(prefix, value, suffix) {
-  return `${prefix || ''}${value}${suffix || ''}`;
 }
 
 function normalizeGoalTextPart(value, fallback = '') {
@@ -2213,69 +1209,6 @@ function clampGoalNumber(value, min, max, fallback) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.max(min, Math.min(max, number));
-}
-
-function formatGoalAnimationScale(speed) {
-  return String(Math.round((1 / clampGoalNumber(speed, 0.25, 3, streamerMmrGoalStyleDefaults.animationSpeed)) * 1000) / 1000);
-}
-
-function formatGoalAnimationDuration(seconds, speed) {
-  const duration = seconds * clampGoalNumber(formatGoalAnimationScale(speed), 1 / 3, 4, 1);
-  return `${Number(duration.toFixed(3))}s`;
-}
-
-function applyGoalAnimationDurationProperties(root, speed) {
-  const durations = {
-    bubbles: 1.7,
-    shine: 2.1,
-    diagonal: 1.15,
-    'diagonal-sweep': 1.7,
-    eye: 3.8,
-    scanner: 2.1,
-    shimmer: 1.9,
-    comet: 1.6,
-    aurora: 3.4,
-    pulse: 2.4,
-    segments: 1.25,
-    liquid: 2.8,
-    equalizer: 1.2,
-    heartbeat: 1.7,
-    sparks: 1.4,
-    glitch: 1.8,
-    'custom-shine': 1.8,
-    'custom-bubbles': 2.4,
-    'custom-pulse': 1.8,
-    'custom-diagonal': 1.15,
-    'custom-diagonal-sweep': 1.7,
-    'custom-eye': 3.8,
-    'custom-scanner': 2.6,
-    'custom-sparks': 1.7,
-    'custom-glitch': 2.8
-  };
-  Object.entries(durations).forEach(([name, seconds]) => {
-    root.style.setProperty(`--goal-duration-${name}`, formatGoalAnimationDuration(seconds, speed));
-  });
-}
-
-function toggleHidden(element, hidden) {
-  if (element) element.hidden = Boolean(hidden);
-}
-
-function setTextContent(element, value) {
-  if (!element) return;
-  const text = String(value ?? '');
-  if (element.textContent !== text) element.textContent = text;
-}
-
-function formatGoalPercent(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return '0';
-  return number % 1 === 0 ? String(Math.trunc(number)) : number.toFixed(1);
-}
-
-function formatStreamerMmr(value) {
-  const number = Math.max(0, Math.trunc(Number(value) || 0));
-  return number.toLocaleString('en-US');
 }
 
 function streamerPreviewMedal(stats, settings, accountId, mmr) {
@@ -3397,15 +2330,12 @@ els.appVersion?.addEventListener('click', (event) => {
 els.updateStatus?.addEventListener('click', (event) => {
   if (event.target?.closest('[data-install-update-inline]')) installUpdate().catch(alert);
 });
-els.backupAll.addEventListener('change', syncBackupSectionToggles);
-els.backupSections.addEventListener('change', () => {
-  const selected = selectedBackupSections();
-  els.backupAll.checked = selected.length === backupSectionInputs().length;
-});
-els.exportBackup.addEventListener('click', () => exportBackup().catch(alert));
-els.importBackupFile.addEventListener('change', () => importBackup().catch(alert));
-els.draftScreenshotAsset.addEventListener('change', () => uploadAsset('draft-screenshot.png', els.draftScreenshotAsset.files[0]).catch(alert));
-els.queueScreenshotAsset.addEventListener('change', () => uploadAsset('queue-screenshot.png', els.queueScreenshotAsset.files[0]).catch(alert));
+els.backupAll.addEventListener('change', () => dashboard.backup_checks(true));
+els.backupSections.addEventListener('change', () => dashboard.backup_checks(false));
+els.exportBackup.addEventListener('click', () => dashboard.export_backup().catch(alert));
+els.importBackupFile.addEventListener('change', () => dashboard.import_backup().catch(alert));
+els.draftScreenshotAsset.addEventListener('change', () => dashboard.upload_asset('draft-screenshot.png', els.draftScreenshotAsset.files[0]).catch(alert));
+els.queueScreenshotAsset.addEventListener('change', () => dashboard.upload_asset('queue-screenshot.png', els.queueScreenshotAsset.files[0]).catch(alert));
 
 async function detectDota() {
   const result = await api('/api/dota/detect', null, 'GET');
@@ -3446,54 +2376,6 @@ async function installUpdate() {
   });
 }
 
-function backupSectionInputs() {
-  return [...els.backupSections.querySelectorAll('[data-backup-section]')];
-}
-
-function selectedBackupSections() {
-  return backupSectionInputs()
-    .filter((input) => input.checked)
-    .map((input) => input.dataset.backupSection);
-}
-
-function syncBackupSectionToggles() {
-  for (const input of backupSectionInputs()) input.checked = els.backupAll.checked;
-}
-
-async function exportBackup() {
-  const sections = selectedBackupSections();
-  if (!sections.length) return alert(t('backupHelp'));
-  const response = await fetch(`/api/backup/export?sections=${encodeURIComponent(sections.join(','))}`);
-  if (!response.ok) {
-    const json = await response.json().catch(() => ({}));
-    throw new Error(json.error || `HTTP ${response.status}`);
-  }
-  const blob = await response.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `DotaStreamKit-backup-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  els.backupStatus.dataset.custom = 'true';
-  els.backupStatus.textContent = t('backupExported');
-}
-
-async function importBackup() {
-  const file = els.importBackupFile.files?.[0];
-  if (!file) return;
-  const backup = JSON.parse(await file.text());
-  const sections = selectedBackupSections();
-  if (!sections.length) return alert(t('backupHelp'));
-  const result = await api('/api/backup/import', { backup, sections });
-  els.importBackupFile.value = '';
-  els.backupStatus.dataset.custom = 'true';
-  els.backupStatus.textContent = t('backupImported');
-  if (result.restartRequired) alert(t('deploymentRestartRequired'));
-}
-
 function withPrediction(fn) {
   const prediction = snapshot?.state?.activePrediction;
   if (!prediction) return alert(t('noActivePredictionAlert'));
@@ -3506,44 +2388,5 @@ function resolveKind(kind) {
     const outcome = prediction.outcomes.find((item) => item.kind === wanted || item.kind === kind);
     if (!outcome) return alert(t('noOutcomeAlert'));
     return api(`/api/twitch/predictions/${prediction.id}/resolve`, { winningOutcomeId: outcome.id }).catch(alert);
-  });
-}
-
-let assetRefresh = 0;
-
-async function refreshAssets() {
-  const now = Date.now();
-  if (now - assetRefresh < 2000) return;
-  assetRefresh = now;
-  const status = await fetch('/api/assets').then((res) => res.json()).catch(() => null);
-  if (!status) return;
-  const slots = Array.from({ length: 10 }, (_, index) => status[`topbar-slot-${index}.png`]).filter((item) => item?.exists);
-  const full = formatAssetStatus(status['draft-screenshot.png']);
-  const minimap = formatAssetStatus(status['fake-minimap-vision-realistic.png']);
-  const queue = formatAssetStatus(status['queue-screenshot.png']);
-  const slotBytes = slots.reduce((sum, item) => sum + item.bytes, 0);
-  els.assetStatus.textContent = `${t('assetSlots')}: ${slots.length}/10, ${Math.round(slotBytes / 1024)} KB | ${t('assetDraft')}: ${full} | ${t('assetQueue')}: ${queue} | ${t('assetMinimap')}: ${minimap}`;
-}
-
-function formatAssetStatus(asset) {
-  if (!asset?.exists) return t('notAvailable');
-  return `${asset.kilobytes || Math.round(asset.bytes / 1024)} KB`;
-}
-
-async function uploadAsset(name, file) {
-  if (!file) return;
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error(t('neededImage'));
-  const dataUrl = await readFileAsDataUrl(file);
-  await api('/api/assets', { name, dataUrl });
-  assetRefresh = 0;
-  await refreshAssets();
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error || new Error(t('readFileFailed')));
-    reader.readAsDataURL(file);
   });
 }

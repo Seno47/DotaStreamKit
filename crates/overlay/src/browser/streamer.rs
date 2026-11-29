@@ -111,17 +111,7 @@ impl<'a> View<'a> {
         scaled(root, b, reference, false)
     }
 }
-pub(super) fn formatted_mmr(v: f64) -> String {
-    let digits = (v.max(0.0).trunc() as u64).to_string();
-    let mut formatted = String::new();
-    for (i, c) in digits.char_indices() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            formatted.push(',');
-        }
-        formatted.push(c);
-    }
-    formatted
-}
+use dota_browser_ui::goal::formatted_mmr;
 pub(super) fn render(
     widget: &mut Widget,
     view: &View<'_>,

@@ -1,0 +1,265 @@
+{
+  "streamerGoalCssSnippets": {
+    "shine": "[data-goal-part=\"fill\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,.45) 45%, transparent 72%);\n  transform: translateX(-120%);\n  animation: goalCustomShine var(--goal-duration-custom-shine, 1.8s) ease-in-out infinite;\n}\n\n@keyframes goalCustomShine {\n  to { transform: translateX(120%); }\n}",
+    "bubbles": "[data-goal-part=\"fill\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background:\n    radial-gradient(circle at 18% 55%, rgba(255,255,255,.5) 0 2px, transparent 3px),\n    radial-gradient(circle at 46% 35%, rgba(255,255,255,.32) 0 3px, transparent 4px),\n    radial-gradient(circle at 74% 62%, rgba(255,255,255,.38) 0 2px, transparent 3px);\n  background-size: 84px 22px;\n  animation: goalCustomBubbles var(--goal-duration-custom-bubbles, 2.4s) linear infinite;\n}\n\n@keyframes goalCustomBubbles {\n  to { background-position: 84px -22px; }\n}",
+    "marker": "[data-goal-part=\"bar\"]::before {\n  content: \"\";\n  position: absolute;\n  left: 75%;\n  top: -5px;\n  width: 3px;\n  height: calc(100% + 10px);\n  border-radius: 99px;\n  background: var(--goal-accent);\n  box-shadow: 0 0 12px var(--goal-accent);\n}",
+    "frame": "[data-goal-part=\"root\"] {\n  border: 1px solid rgba(255, 223, 145, .45);\n  box-shadow: 0 14px 36px rgba(0,0,0,.38), 0 0 24px rgba(255, 223, 145, .28);\n}\n\n[data-goal-part=\"bar\"] {\n  outline: 1px solid rgba(255,255,255,.14);\n  outline-offset: 3px;\n}",
+    "pulse": "[data-goal-part=\"root\"] {\n  animation: goalCustomPulse var(--goal-duration-custom-pulse, 1.8s) ease-in-out infinite;\n}\n\n@keyframes goalCustomPulse {\n  50% { filter: brightness(1.12) saturate(1.12); }\n}",
+    "separator": "[data-goal-part=\"meta\"]::before {\n  content: \"\";\n  display: block;\n  width: 42px;\n  height: 2px;\n  border-radius: 99px;\n  background: var(--goal-accent);\n  box-shadow: 0 0 12px var(--goal-accent);\n}",
+    "lightning": "[data-goal-part=\"bar\"] {\n  overflow: hidden;\n}\n\n[data-goal-part=\"fill\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: -42% 0;\n  background-image:\n    linear-gradient(10deg, transparent 0 40%, rgba(255,255,255,.95) 42% 43%, transparent 45% 100%),\n    linear-gradient(-7deg, transparent 0 50%, rgba(249,248,113,.9) 52% 54%, transparent 56% 100%),\n    linear-gradient(5deg, transparent 0 60%, rgba(99,201,255,.76) 62% 63%, transparent 65% 100%);\n  background-size: 96px 19px, 128px 23px, 72px 15px;\n  filter: drop-shadow(0 0 6px var(--goal-accent)) drop-shadow(0 0 10px #fff);\n  opacity: .82;\n  animation: goalCustomLightning var(--goal-duration-custom-diagonal, 1.15s) linear infinite;\n}\n\n[data-goal-part=\"fill\"]::after {\n  opacity: .42;\n  background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);\n  transform: translateX(-120%);\n  animation: goalCustomLightningSweep var(--goal-duration-custom-diagonal-sweep, 1.7s) ease-in-out infinite;\n}\n\n@keyframes goalCustomLightning {\n  0% { background-position: 0 4px, 18px 11px, 38px 1px; opacity: .38; }\n  18% { opacity: .95; }\n  42% { opacity: .48; }\n  63% { opacity: .9; }\n  100% { background-position: 192px 4px, -110px 11px, 146px 1px; opacity: .38; }\n}\n\n@keyframes goalCustomLightningSweep {\n  0% { transform: translateX(-120%); opacity: 0; }\n  35% { opacity: .5; }\n  70%, 100% { transform: translateX(120%); opacity: 0; }\n}",
+    "eye": "[data-goal-part=\"bar\"] {\n  position: relative;\n  overflow: hidden;\n}\n\n[data-goal-part=\"bar\"]::before,\n[data-goal-part=\"bar\"]::after {\n  content: \"\";\n  position: absolute;\n  left: -5%;\n  z-index: 3;\n  width: 110%;\n  height: 60%;\n  pointer-events: none;\n  background:\n    radial-gradient(ellipse at center, rgba(255,255,255,.16), transparent 62%),\n    rgba(2, 4, 8, .82);\n  box-shadow: 0 0 12px rgba(255,255,255,.16);\n  opacity: 0;\n  animation: goalCustomEyeClose var(--goal-duration-custom-eye, 3.8s) ease-in-out infinite;\n}\n\n[data-goal-part=\"bar\"]::before {\n  top: -58%;\n  border-radius: 0 0 50% 50%;\n  --goal-eye-close-y: 90%;\n}\n\n[data-goal-part=\"bar\"]::after {\n  bottom: -58%;\n  border-radius: 50% 50% 0 0;\n  --goal-eye-close-y: -90%;\n}\n\n@keyframes goalCustomEyeClose {\n  0%, 68%, 100% { transform: translateY(0); opacity: 0; }\n  76%, 88% { transform: translateY(var(--goal-eye-close-y)); opacity: 1; }\n}",
+    "scanner": "[data-goal-part=\"bar\"] {\n  position: relative;\n  overflow: hidden;\n}\n\n[data-goal-part=\"bar\"]::after {\n  content: \"\";\n  position: absolute;\n  inset: -45% auto -45% -28%;\n  z-index: 3;\n  width: 24%;\n  pointer-events: none;\n  background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent);\n  filter: blur(1px);\n  mix-blend-mode: screen;\n  animation: goalCustomScanner var(--goal-duration-custom-scanner, 2.6s) linear infinite;\n}\n\n@keyframes goalCustomScanner {\n  to { transform: translateX(560%); }\n}",
+    "sparks": "[data-goal-part=\"fill\"]::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  background:\n    radial-gradient(circle at 12% 70%, rgba(255,255,255,.9) 0 1px, transparent 2px),\n    radial-gradient(circle at 34% 35%, var(--goal-accent) 0 2px, transparent 3px),\n    radial-gradient(circle at 61% 62%, rgba(255,255,255,.7) 0 1px, transparent 2px),\n    radial-gradient(circle at 84% 28%, var(--goal-fill-end) 0 2px, transparent 3px);\n  background-size: 118px 24px;\n  filter: drop-shadow(0 0 6px var(--goal-accent));\n  opacity: .85;\n  animation: goalCustomSparks var(--goal-duration-custom-sparks, 1.7s) linear infinite;\n}\n\n@keyframes goalCustomSparks {\n  to { background-position: 118px -24px; }\n}",
+    "glitch": "[data-goal-part=\"meta\"],\n[data-goal-part=\"kpis\"],\n[data-goal-part=\"percent\"] {\n  animation: goalCustomGlitch var(--goal-duration-custom-glitch, 2.8s) steps(1, end) infinite;\n}\n\n@keyframes goalCustomGlitch {\n  0%, 84%, 100% { transform: translate(0, 0); text-shadow: 0 2px 3px #000, 0 0 5px #000; }\n  86% { transform: translate(2px, -1px); text-shadow: -2px 0 #00e5ff, 2px 0 #ff3b6b; }\n  88% { transform: translate(-2px, 1px); text-shadow: 2px 0 #00e5ff, -2px 0 #ff3b6b; }\n  90% { transform: translate(1px, 0); text-shadow: 0 0 9px var(--goal-accent); }\n}"
+  },
+  "overlayPreviewBoxes": {
+    "streamerStatsMenu": {
+      "left": 1276,
+      "top": 18,
+      "width": 170,
+      "height": 116,
+      "anchor": {
+        "x": 24,
+        "y": 0
+      },
+      "visible": {
+        "width": 124,
+        "height": 92
+      }
+    },
+    "streamerStatsGame": {
+      "left": 1390,
+      "top": 922,
+      "width": 260,
+      "height": 150,
+      "anchor": {
+        "x": 52,
+        "y": 0
+      },
+      "visible": {
+        "width": 150,
+        "height": 112
+      }
+    },
+    "streamerMmrGoalMenu": {
+      "left": 390,
+      "top": 132,
+      "width": 420,
+      "height": 88,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "visible": {
+        "width": 420,
+        "height": 88
+      }
+    },
+    "streamerMmrGoalGame": {
+      "left": 1110,
+      "top": 812,
+      "width": 420,
+      "height": 88,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "visible": {
+        "width": 420,
+        "height": 88
+      }
+    },
+    "roshanTimer": {
+      "left": 318,
+      "top": 6,
+      "width": 145,
+      "height": 34,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "visible": {
+        "width": 145,
+        "height": 34
+      }
+    },
+    "predictionOverlay": {
+      "left": 610,
+      "top": 104,
+      "width": 700,
+      "height": 96,
+      "anchor": {
+        "x": 0,
+        "y": 0
+      },
+      "visible": {
+        "width": 700,
+        "height": 96
+      }
+    }
+  },
+  "builtinPredictionTypeDefs": [
+    {
+      "type": "win_loss",
+      "labelKey": "typeWinLoss",
+      "descriptionKey": "descWinLoss",
+      "ranges": []
+    },
+    {
+      "type": "streamer_kills",
+      "labelKey": "typeKills",
+      "descriptionKey": "descKills",
+      "ranges": [
+        "min",
+        "max"
+      ]
+    },
+    {
+      "type": "streamer_deaths",
+      "labelKey": "typeDeaths",
+      "descriptionKey": "descDeaths",
+      "ranges": [
+        "min",
+        "max"
+      ]
+    },
+    {
+      "type": "streamer_assists",
+      "labelKey": "typeAssists",
+      "descriptionKey": "descAssists",
+      "ranges": [
+        "min",
+        "max"
+      ]
+    },
+    {
+      "type": "no_death_until",
+      "labelKey": "typeNoDeath",
+      "descriptionKey": "descNoDeath",
+      "ranges": [
+        "minMinute",
+        "maxMinute"
+      ]
+    },
+    {
+      "type": "last_hits_by_minute",
+      "labelKey": "typeLastHits",
+      "descriptionKey": "descLastHits",
+      "ranges": [
+        "min",
+        "max",
+        "minMinute",
+        "maxMinute"
+      ]
+    }
+  ],
+  "spectatorBuiltinPredictionTypeDefs": [
+    {
+      "type": "radiant_win",
+      "labelKey": "typeRadiantWin",
+      "descriptionKey": "descRadiantWin",
+      "ranges": []
+    },
+    {
+      "type": "dire_win",
+      "labelKey": "typeDireWin",
+      "descriptionKey": "descDireWin",
+      "ranges": []
+    },
+    {
+      "type": "game_duration_at_least",
+      "labelKey": "typeGameDuration",
+      "descriptionKey": "descGameDuration",
+      "ranges": [
+        "minMinute",
+        "maxMinute"
+      ]
+    },
+    {
+      "type": "total_kills_by_minute",
+      "labelKey": "typeTotalKillsMinute",
+      "descriptionKey": "descTotalKillsMinute",
+      "ranges": [
+        "min",
+        "max",
+        "minMinute",
+        "maxMinute"
+      ]
+    },
+    {
+      "type": "radiant_kills_by_minute",
+      "labelKey": "typeRadiantKillsMinute",
+      "descriptionKey": "descRadiantKillsMinute",
+      "ranges": [
+        "min",
+        "max",
+        "minMinute",
+        "maxMinute"
+      ]
+    },
+    {
+      "type": "dire_kills_by_minute",
+      "labelKey": "typeDireKillsMinute",
+      "descriptionKey": "descDireKillsMinute",
+      "ranges": [
+        "min",
+        "max",
+        "minMinute",
+        "maxMinute"
+      ]
+    }
+  ],
+  "streamerMmrGoalStyleDefaults": {
+    "template": "classic",
+    "fillStart": "#63c9ff",
+    "fillEnd": "#8df0a1",
+    "track": "#101720",
+    "accent": "#ffdf91",
+    "text": "#f8f1df",
+    "barHeight": 13,
+    "barRadius": 7,
+    "glow": 12,
+    "animationSpeed": 1,
+    "paddingTop": 10,
+    "paddingRight": 10,
+    "paddingBottom": 10,
+    "paddingLeft": 10,
+    "animated": true,
+    "startPrefix": "",
+    "startSuffix": " → ",
+    "currentPrefix": "",
+    "currentSuffix": "",
+    "targetPrefix": "/ ",
+    "targetSuffix": "",
+    "deltaPrefix": "+",
+    "deltaSuffix": "",
+    "customCss": ""
+  },
+  "streamerMmrGoalTemplates": [
+    "classic",
+    "bubbles",
+    "neon",
+    "minimal",
+    "lightning",
+    "eye",
+    "scanner",
+    "shimmer",
+    "comet",
+    "aurora",
+    "pulse",
+    "segments",
+    "liquid",
+    "equalizer",
+    "heartbeat",
+    "sparks",
+    "glitch"
+  ],
+  "overlayPositionKeys": [
+    "streamerStatsMenu",
+    "streamerStatsGame",
+    "streamerMmrGoalMenu",
+    "streamerMmrGoalGame",
+    "roshanTimer",
+    "predictionOverlay"
+  ]
+}

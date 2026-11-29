@@ -6,6 +6,8 @@ mod dota;
 mod menu_ocr;
 mod model;
 mod paths;
+#[cfg(windows)]
+mod picker;
 mod prediction_worker;
 mod ranks;
 mod screen;
@@ -371,6 +373,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut preview = false;
     for arg in env::args().skip(1) {
         match arg.as_str() {
+            #[cfg(windows)]
+            "--pick-region" => {
+                let result = picker::run()?;
+                println!("{}", result.unwrap_or_else(|| json!({"cancelled":true})));
+                return Ok(());
+            }
             "--preview" => preview = true,
             "-V" | "--version" => {
                 println!("DotaStreamKit {}", env!("CARGO_PKG_VERSION"));

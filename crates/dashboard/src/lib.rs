@@ -4,7 +4,15 @@
 #[cfg(target_arch = "wasm32")]
 mod browser;
 #[cfg(target_arch = "wasm32")]
+mod files;
+#[cfg(target_arch = "wasm32")]
 mod forms;
+#[cfg(target_arch = "wasm32")]
+mod goal;
+#[cfg(target_arch = "wasm32")]
+mod network;
+#[cfg(target_arch = "wasm32")]
+mod prediction_cards;
 
 #[cfg(any(target_arch = "wasm32", test))]
 mod catalog {

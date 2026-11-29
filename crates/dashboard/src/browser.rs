@@ -3,12 +3,12 @@ use std::{collections::HashMap, sync::LazyLock};
 use wasm_bindgen::{JsCast, prelude::*};
 use web_sys::{Document, Element, Node};
 
-fn doc() -> Document {
+pub(crate) fn doc() -> Document {
     web_sys::window()
         .and_then(|win| win.document())
         .expect("dashboard document")
 }
-fn elements(list: web_sys::NodeList) -> impl Iterator<Item = Element> {
+pub(crate) fn elements(list: web_sys::NodeList) -> impl Iterator<Item = Element> {
     (0..list.length()).filter_map(move |i| list.item(i)?.dyn_into().ok())
 }
 #[wasm_bindgen]
@@ -273,4 +273,39 @@ pub fn translate_block(lang: &str, first_key: &str) -> Result<(), JsValue> {
         }
     }
     Ok(())
+}
+
+#[wasm_bindgen]
+pub fn controls() -> Result<js_sys::Object, JsValue> {
+    let doc = doc();
+    let controls = js_sys::Object::new();
+    for el in elements(doc.query_selector_all("[id]")?) {
+        js_sys::Reflect::set(&controls, &el.id().into(), &el)?;
+    }
+    for (name, selector) in [
+        ("pageTabs", "[data-page-target]"),
+        ("pagePanels", "[data-page]"),
+        ("streamerGoalCssLabelButtons", "[data-goal-css-label]"),
+        ("streamerGoalCssInsertButtons", "[data-goal-css-insert]"),
+        ("streamerGoalCssSnippetButtons", "[data-goal-css-snippet]"),
+        ("variableChips", ".variable-chip"),
+    ] {
+        js_sys::Reflect::set(
+            &controls,
+            &name.into(),
+            doc.query_selector_all(selector)?.as_ref(),
+        )?;
+    }
+    Ok(controls)
+}
+#[wasm_bindgen]
+pub fn resource(name: &str) -> Result<JsValue, JsValue> {
+    let resources = include_str!("preview-assets.json");
+    thread_local! {static DATA:std::cell::OnceCell<JsValue>=const{std::cell::OnceCell::new()};}
+    DATA.with(|data| {
+        js_sys::Reflect::get(
+            data.get_or_init(|| js_sys::JSON::parse(resources).expect("dashboard preview assets")),
+            &name.into(),
+        )
+    })
 }

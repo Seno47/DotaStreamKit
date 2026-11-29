@@ -10,17 +10,7 @@ pub struct Rect {
     pub bottom: bool,
 }
 
-pub fn number(v: Option<&Value>, fallback: f64) -> f64 {
-    let n = match v {
-        Some(Value::Number(n)) => n.as_f64(),
-        Some(Value::Null) => Some(0.0),
-        Some(Value::Bool(b)) => Some(if *b { 1.0 } else { 0.0 }),
-        Some(Value::String(s)) if s.trim().is_empty() => Some(0.0),
-        Some(Value::String(s)) => s.trim().parse().ok(),
-        _ => None,
-    };
-    n.filter(|n| n.is_finite()).unwrap_or(fallback)
-}
+pub use dota_browser_ui::number;
 fn bounded(v: Option<&Value>, max: f64, fallback: f64) -> f64 {
     let value = number(v, f64::NAN);
     if value.is_nan() {

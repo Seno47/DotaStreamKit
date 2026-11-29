@@ -482,12 +482,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "dota-browser-ui"
+version = "1.5.11"
+dependencies = [
+ "js-sys",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "dota-dashboard"
 version = "1.5.11"
 dependencies = [
+ "base64 0.22.1",
+ "dota-browser-ui",
  "dota-game-core",
+ "js-sys",
  "serde_json",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 
@@ -515,6 +529,7 @@ dependencies = [
 name = "dota-overlay"
 version = "1.5.11"
 dependencies = [
+ "dota-browser-ui",
  "gloo-render",
  "js-sys",
  "serde_json",
@@ -543,6 +558,7 @@ dependencies = [
  "tower",
  "tower-http",
  "url",
+ "winsafe",
  "xcap",
 ]
 
@@ -3590,6 +3606,12 @@ dependencies = [
  "toml",
  "version_check",
 ]
+
+[[package]]
+name = "winsafe"
+version = "0.0.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ef0ffc427f045c0cc9ebffd6f4f91153dcd2a1547b5c3c29ee3f541e16e95c6"
 
 [[package]]
 name = "wit-bindgen"

@@ -1,0 +1,27 @@
+<div class="prediction-type-header">
+        <div>
+          <h3 data-type-title></h3>
+          <p data-type-description></p>
+        </div>
+        <div class="prediction-type-actions">
+          <button type="button" class="danger-icon" data-delete-template>x</button>
+          <label class="check"><input data-field="enabled" type="checkbox"> </label>
+        </div>
+      </div>
+      <div class="prediction-preview">
+        <span data-preview-label></span>
+        <strong data-preview-title>-</strong>
+        <small><b data-preview-yes></b> / <b data-preview-no></b></small>
+      </div>
+      <div class="prediction-type-grid">
+        <label data-field-label="weight"><input data-field="weight" type="number" min="1" max="100"></label>
+        <label data-field-label="condition"><select data-field="condition"><option value="game_duration_at_least"></option><option value="metric_reaches_target"></option><option value="metric_by_minute"></option></select></label>
+        <label data-field-label="metric"><select data-field="metric"></select></label>
+        <label data-field-label="min"><input data-field="min" type="number" min="0" max="999"></label>
+        <label data-field-label="max"><input data-field="max" type="number" min="0" max="999"></label>
+        <label data-field-label="minMinute"><input data-field="minMinute" type="number" min="1" max="180"></label>
+        <label data-field-label="maxMinute"><input data-field="maxMinute" type="number" min="1" max="180"></label>
+        <label class="full" data-field-label="titleTemplate"><input data-field="titleTemplate" maxlength="120"></label>
+        <label data-field-label="yesTitle"><input data-field="yesTitle" maxlength="25"></label>
+        <label data-field-label="noTitle"><input data-field="noTitle" maxlength="25"></label>
+      </div>

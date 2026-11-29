@@ -81,33 +81,17 @@ pub fn capture(region: &Value) -> io::Result<DynamicImage> {
     native
 }
 #[cfg(windows)]
-fn pick(root: &Path) -> io::Result<Option<Value>> {
-    use std::{fs, os::windows::process::CommandExt, process::Command};
-    let temp = tempfile::tempdir()?;
-    let out = temp.path().join("region.json");
-    let script = root.join("scripts/pick-screen-region.ps1");
-    let ps = std::env::var_os("SystemRoot")
-        .map(std::path::PathBuf::from)
-        .ok_or_else(|| problem("Missing Windows system directory"))?
-        .join("System32/WindowsPowerShell/v1.0/powershell.exe");
-    let run = Command::new(ps)
-        .args(["-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-File"])
-        .arg(script)
-        .arg("-ResultFile")
-        .arg(&out)
+fn pick(_: &Path) -> io::Result<Option<Value>> {
+    use std::{os::windows::process::CommandExt, process::Command};
+    let result = Command::new(std::env::current_exe()?)
+        .arg("--pick-region")
         .creation_flags(0x08000000)
         .output()?;
-    if !run.status.success() {
-        return Err(problem("Region picker failed"));
+    if !result.status.success() {
+        return Err(problem("Screen region picker failed"));
     }
-    let raw = fs::read_to_string(out)
-        .unwrap_or_else(|_| String::from_utf8_lossy(&run.stdout).into_owned());
-    let raw = raw.trim_start_matches('\u{feff}').trim();
-    if raw.is_empty() || raw == "null" {
-        return Ok(None);
-    }
-    let region: Value = serde_json::from_str(raw)?;
-    Ok(crate::region(&region))
+    let v: Value = serde_json::from_slice(&result.stdout)?;
+    Ok(crate::region(&v))
 }
 #[cfg(target_os = "linux")]
 fn pick(_: &Path) -> io::Result<Option<Value>> {

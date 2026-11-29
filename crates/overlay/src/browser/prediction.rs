@@ -1,9 +1,10 @@
 //! Twitch overlay countdown, final refresh window, and animated outcome percentages.
-use super::streamer::{View, formatted_mmr};
+use super::streamer::View;
 use super::{
     Document, HtmlElement, Rect, Reference, Result, Value, element, number, required, scaled,
     string, visible,
 };
+use dota_browser_ui::goal::formatted_mmr;
 use gloo_render::{AnimationFrame, request_animation_frame};
 use js_sys::Date;
 use std::{cell::RefCell, rc::Rc};

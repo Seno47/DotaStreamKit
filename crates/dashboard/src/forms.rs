@@ -17,7 +17,7 @@ fn display(v: &Value) -> String {
         other => other.to_string(),
     }
 }
-fn value(el: &Element) -> String {
+pub(crate) fn value(el: &Element) -> String {
     if let Some(i) = el.dyn_ref::<HtmlInputElement>() {
         i.value()
     } else if let Some(i) = el.dyn_ref::<HtmlSelectElement>() {
@@ -28,7 +28,7 @@ fn value(el: &Element) -> String {
         String::new()
     }
 }
-fn set_value(el: &Element, s: &str) {
+pub(crate) fn set_value(el: &Element, s: &str) {
     if let Some(i) = el.dyn_ref::<HtmlInputElement>() {
         i.set_value(s)
     } else if let Some(i) = el.dyn_ref::<HtmlSelectElement>() {
