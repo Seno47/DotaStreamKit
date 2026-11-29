@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import sharp from 'sharp';
+import { spawnServer } from './test-server-process.js';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -26,7 +27,7 @@ await writeFile(join(dataDir, 'state.json'), '{invalid json');
 await writeFile(join(dataDir, 'state.json.bak'), startupState);
 await writeFile(join(dataDir, 'twitch-token.json'), '{}');
 
-const child = spawn(process.execPath, ['src/server.js'], {
+const child = spawnServer({
   cwd: rootDir,
   env: {
     ...process.env,
@@ -78,7 +79,7 @@ try {
   await waitForServer();
 
   let duplicateOutput = '';
-  const duplicate = spawn(process.execPath, ['src/server.js'], {
+  const duplicate = spawnServer({
     cwd: rootDir,
     env: {
       ...process.env,
@@ -105,6 +106,42 @@ try {
   assert.equal(snapshot.config.predictions.autoLockAtGameSeconds, 0);
   assert.equal(snapshot.config.spectatorPredictions.windowSeconds, 420);
   assert.equal(snapshot.config.spectatorPredictions.autoLockAtGameSeconds, 75);
+  const eventFeed = await fetch(baseUrl + '/api/events', { signal: AbortSignal.timeout(8000) });
+  assert.match(eventFeed.headers.get('content-type'), /text\/event-stream/);
+  const reader = eventFeed.body.getReader();
+  const decoder = new TextDecoder();
+  let eventText = '';
+  try {
+    while (!eventText.includes('\n\n')) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      eventText += decoder.decode(value, { stream: true });
+    }
+    const first = JSON.parse(eventText.split('\n').find(line => line.startsWith('data:')).slice(5));
+    assert.equal(first.config.dota.gsiToken, '********');
+    assert.equal(first.version, snapshot.version);
+  } finally { await reader.cancel(); }
+
+  const fixtureGame = join(dataDir, 'fixture-game');
+  const fixtureCfg = join(fixtureGame, 'game', 'dota', 'cfg', 'gamestate_integration');
+  await mkdir(fixtureCfg, { recursive: true });
+  const installed = await request('/api/install-gsi', { cfgDir: fixtureCfg });
+  assert.equal(installed.response.status, 200);
+  assert.equal(installed.json.cfgDir, fixtureCfg);
+  const fixtureText = await readFile(join(fixtureCfg, 'gamestate_integration_dotastreamkit.cfg'), 'utf8');
+  assert.ok(fixtureText.includes(gsiToken) && fixtureText.includes(baseUrl + '/gsi/dota2'));
+  const image = await sharp({ create: { width: 64, height: 36, channels: 3, background: '#3377cc' } }).jpeg().toBuffer();
+  const upload = await request('/api/assets', { name: 'draft-screenshot.png', dataUrl: 'data:image/jpeg;base64,' + image.toString('base64') });
+  assert.equal(upload.response.status, 200);
+  for (const slot of snapshot.config.protection.topBarSlots) {
+    assert.ok(upload.json[slot.asset].bytes > 0);
+    const file = await fetch(baseUrl + '/assets/' + slot.asset);
+    assert.equal(file.status, 200);
+    const { data, info } = await sharp(Buffer.from(await file.arrayBuffer())).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, slot.width);
+    assert.equal(info.height, slot.height);
+    assert.ok(Math.abs(data[0] - 51) < 4 && Math.abs(data[1] - 119) < 4 && Math.abs(data[2] - 204) < 4);
+  }
   assert.ok(snapshot.state.events.some((event) => event.message === 'startup sentinel'));
   assert.equal((await request('/api/streamer-stats/reset', {})).response.status, 200);
 
@@ -314,6 +351,23 @@ try {
   snapshot = await state();
   assert.equal(snapshot.state.streamerStats.wins, 0);
   assert.equal(snapshot.state.streamerStats.lastMatchId, 'own-2');
+
+  const backup = await request('/api/backup/export?sections=ui,customAssets');
+  assert.equal(backup.response.status, 200);
+  assert.equal(backup.json.app, 'DotaStreamKit');
+  assert.equal(backup.json.formatVersion, 1);
+  assert.deepEqual(Object.keys(backup.json.sections).sort(), ['customAssets', 'ui']);
+  assert.equal(Object.keys(backup.json.sections.customAssets.files).length, 12);
+  assert.match(backup.response.headers.get('content-disposition'), /attachment/);
+  const originalLanguage = backup.json.sections.ui.language;
+  assert.equal((await request('/api/config', { ui: { language: originalLanguage === 'ru' ? 'en' : 'ru' } })).response.status, 200);
+  const imported = await request('/api/backup/import', { backup: backup.json, sections: ['ui', 'customAssets'] });
+  assert.equal(imported.response.status, 200);
+  assert.equal(imported.json.state.config.ui.language, originalLanguage);
+  assert.deepEqual(imported.json.imported, ['ui', 'customAssets']);
+  assert.equal(imported.json.restartRequired, false);
+  assert.equal(backup.json.sections.customAssets.files['topbar-slot-9.png'],
+    (await readFile(join(dataDir, 'assets', 'topbar-slot-9.png'))).toString('base64'));
 
   const oversized = await fetch(`${baseUrl}/api/config`, {
     method: 'POST',

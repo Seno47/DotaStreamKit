@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawnServer } from './test-server-process.js';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -21,7 +21,7 @@ await writeFile(join(dataDir, 'config.json'), JSON.stringify({
 await writeFile(join(dataDir, 'state.json'), '{}');
 await writeFile(join(dataDir, 'twitch-token.json'), '{}');
 
-const child = spawn(process.execPath, ['src/server.js'], {
+const child = spawnServer({
   cwd: rootDir,
   env: {
     ...process.env,

@@ -254,7 +254,7 @@ pub fn collect(packet: &Value) -> Vec<Value> {
     players
 }
 
-fn country(v: &Value) -> Value {
+pub(crate) fn country(v: &Value) -> Value {
     let s = text(v).trim().to_ascii_uppercase();
     json!((s.len() == 2 && s.bytes().all(|b| b.is_ascii_uppercase())).then_some(s))
 }

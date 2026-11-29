@@ -48,6 +48,9 @@ jobs:
           build-mode: none
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo clippy --locked --target wasm32-unknown-unknown -p dota-game-core --features js-api -- -D warnings
+      - run: cargo clippy --locked --target wasm32-unknown-unknown -p dota-overlay -p dota-dashboard -- -D warnings
       - run: cargo test --locked --workspace
       - uses: github/codeql-action/analyze@v4
         with:

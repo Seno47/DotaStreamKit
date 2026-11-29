@@ -7,12 +7,16 @@ license.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+js-api = ["dep:wasm-bindgen", "dep:js-sys"]
+
 [dependencies]
 regex-lite = "0.1"
 serde_json = { version = "1", features = ["preserve_order"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wasm-bindgen = "=0.2.130"
+wasm-bindgen = { version = "=0.2.130", optional = true }
+js-sys = { version = "0.3", optional = true }
 
 [dev-dependencies]
 proptest = "1"

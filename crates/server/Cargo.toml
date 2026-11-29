@@ -1,0 +1,22 @@
+[package]
+name = "dota-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+dota-game-core = { path = "../game-core" }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "fs", "signal"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tempfile = "3"
+getrandom = "0.3"
+base64 = "0.22"
+subtle = "2"
+url = "2"
+tower-http = { version = "0.6", features = ["fs"] }
+tower = { version = "0.5", features = ["util"] }
+image = { version = "0.25", default-features = false, features = ["png","jpeg","webp"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }

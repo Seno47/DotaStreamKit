@@ -17,9 +17,13 @@ $listener.Stop()
 $originalData = $env:DOTASTREAMKIT_DATA_DIR
 $originalPort = $env:PORT
 $originalBrowser = $env:DOTASTREAMKIT_NO_BROWSER
+$originalMigration = $env:DOTASTREAMKIT_SKIP_LEGACY_DATA
+$originalUpdates = $env:DOTASTREAMKIT_SKIP_UPDATE_CHECK
 try {
   $env:DOTASTREAMKIT_DATA_DIR = $fixture
   $env:DOTASTREAMKIT_NO_BROWSER = '1'
+  $env:DOTASTREAMKIT_SKIP_LEGACY_DATA = '1'
+  $env:DOTASTREAMKIT_SKIP_UPDATE_CHECK = '1'
   $env:PORT = [string]$port
   $log = Join-Path $fixture 'stderr.txt'
   $launcher = Start-Process -FilePath (Join-Path $folder 'DotaStreamKit.exe') -WorkingDirectory $folder -RedirectStandardError $log -WindowStyle Hidden -PassThru
@@ -72,6 +76,8 @@ public static class DotaLauncherSmokeWindow {
   $env:DOTASTREAMKIT_DATA_DIR = $originalData
   $env:PORT = $originalPort
   $env:DOTASTREAMKIT_NO_BROWSER = $originalBrowser
+  $env:DOTASTREAMKIT_SKIP_LEGACY_DATA = $originalMigration
+  $env:DOTASTREAMKIT_SKIP_UPDATE_CHECK = $originalUpdates
   $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
   $resolved = (Resolve-Path -LiteralPath $fixture).Path
   if ([IO.Path]::GetDirectoryName($resolved).TrimEnd('\') -eq $tempRoot.TrimEnd('\') -and [IO.Path]::GetFileName($resolved) -like 'DotaStreamKit-launcher-*') {

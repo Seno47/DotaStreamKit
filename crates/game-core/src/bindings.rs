@@ -251,3 +251,87 @@ pub fn game_intel(prev: &str, packet: &str, gsi: &str, players: &str) -> Result<
     )
     .to_string())
 }
+
+#[wasm_bindgen]
+pub fn public_stats(stats: &str, settings: &str, online: &str) -> Result<String, JsError> {
+    Ok(crate::summary::streamer(&parse(stats)?, &parse(settings)?, &parse(online)?).to_string())
+}
+
+#[wasm_bindgen]
+pub fn prediction_template(input: &str, rng: &js_sys::Function) -> Result<String, JsError> {
+    let v = parse(input)?;
+    Ok(crate::template::draft(
+        &v["overrides"],
+        &v["settings"],
+        v["profile"].as_str().unwrap_or("own"),
+        &v["gsi"],
+        &v["players"],
+        &v["fallback"],
+        || {
+            rng.call0(&JsValue::UNDEFINED)
+                .ok()
+                .and_then(|n| n.as_f64())
+                .unwrap_or(0.5)
+        },
+    )
+    .to_string())
+}
+
+#[wasm_bindgen]
+pub fn config_section(
+    name: &str,
+    input: &str,
+    defaults: &str,
+    windows: bool,
+    timestamp: f64,
+) -> Result<String, JsError> {
+    let mut v = parse(input)?;
+    crate::config::section(name, &mut v, &parse(defaults)?, windows, timestamp as u64);
+    Ok(v.to_string())
+}
+
+#[wasm_bindgen]
+pub fn prediction_ownership(gsi: &str, profile: &str) -> Result<String, JsError> {
+    Ok(crate::automation::context(&parse(gsi)?, profile))
+}
+#[wasm_bindgen]
+pub fn prediction_context_compatible(
+    gsi: &str,
+    profile: &str,
+    expected: &str,
+) -> Result<bool, JsError> {
+    Ok(crate::automation::compatible_key(
+        expected,
+        &parse(gsi)?,
+        profile,
+    ))
+}
+#[wasm_bindgen]
+pub fn prediction_eligible(gsi: &str, profile: &str) -> Result<bool, JsError> {
+    Ok(crate::automation::eligible(&parse(gsi)?, profile))
+}
+#[wasm_bindgen]
+pub fn prediction_matches(meta: &str, id: &str, gsi: &str) -> Result<bool, JsError> {
+    Ok(crate::automation::matches(
+        &parse(meta)?,
+        &parse(id)?,
+        &parse(gsi)?,
+    ))
+}
+#[wasm_bindgen]
+pub fn prediction_cancel_candidate(
+    meta: &str,
+    id: &str,
+    cfg: &str,
+    previous: &str,
+    gsi: &str,
+) -> Result<String, JsError> {
+    Ok(crate::automation::cancel(
+        &parse(meta)?,
+        &parse(id)?,
+        &parse(cfg)?,
+        &parse(previous)?,
+        &parse(gsi)?,
+    )
+    .to_string())
+}

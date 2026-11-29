@@ -1,0 +1,17 @@
+<div class="section-head">
+      <div>
+        <h3 id="spectatorIntelTitle">Match Intel при просмотре</h3>
+        <p id="spectatorIntelHelp">Отдельные настройки подсказок для чужих игр.</p>
+      </div>
+    </div>
+    <div class="control-row">
+      <label class="check"><input type="checkbox" id="spectatorMatchIntelEnabled"> Match intel overlay</label>
+      <label class="check"><input type="checkbox" id="spectatorGameLabelEnabled"> Spectating game label</label>
+      <label id="spectatorGameLabelTemplateWrap" class="wide-control">Label text<input id="spectatorGameLabelTemplate" type="text" maxlength="120" placeholder="Spectating game: {game_id}"></label>
+      <label class="check"><input type="checkbox" id="spectatorShowPlayerRanks"> Notable players</label>
+      <label class="check"><input type="checkbox" id="spectatorShowPlayerFlags"> Флаги игроков</label>
+      <label class="check"><input type="checkbox" id="spectatorShowAegisTimer"> Aegis timer</label>
+      <label class="check"><input type="checkbox" id="spectatorShowRoshanTimer"> Roshan timer</label>
+      <label id="spectatorRankDisplayModeWrap">Когда показывать notable players<select id="spectatorRankDisplayMode"><option value="minutes">Первые N минут</option><option value="full_game">До конца игры</option><option value="pre_game_only">Только до начала игры</option></select></label>
+      <label id="spectatorRankDisplayMinutesWrap">Показывать первые N минут<input id="spectatorRankDisplayMinutes" type="number" min="1" max="30"></label>
+    </div>

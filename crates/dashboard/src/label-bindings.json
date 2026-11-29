@@ -1,0 +1,1440 @@
+{
+  "languageLabel": [
+    {
+      "selector": "[data-i18n=\"languageLabel\"]",
+      "kind": "text",
+      "key": "languageLabel"
+    },
+    {
+      "selector": ".sponsor-label",
+      "kind": "text",
+      "key": "sponsor"
+    },
+    {
+      "selector": ".developer-link:not(.support-link) span",
+      "kind": "text",
+      "key": "developer"
+    },
+    {
+      "selector": ".support-link span",
+      "kind": "text",
+      "key": "supportDeveloper"
+    }
+  ],
+  "subtitle": [
+    {
+      "selector": ".top p",
+      "kind": "text",
+      "key": "subtitle"
+    }
+  ],
+  "protection": [
+    {
+      "selector": "#autoDraft",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "protection"
+    },
+    {
+      "selector": "#autoDraft",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoDraft"
+    },
+    {
+      "selector": "#autoMinimap",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoMinimap"
+    },
+    {
+      "selector": "#autoQueue",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoQueue"
+    },
+    {
+      "selector": "#minimapSize",
+      "closest": "label",
+      "kind": "label",
+      "key": "minimapSize"
+    },
+    {
+      "selector": "#minimapSize",
+      "kind": "option",
+      "key": "normal",
+      "value": "normal"
+    },
+    {
+      "selector": "#minimapSize",
+      "kind": "option",
+      "key": "large",
+      "value": "large"
+    },
+    {
+      "selector": "#minimapSide",
+      "closest": "label",
+      "kind": "label",
+      "key": "side"
+    },
+    {
+      "selector": "#minimapSide",
+      "kind": "option",
+      "key": "left",
+      "value": "left"
+    },
+    {
+      "selector": "#minimapSide",
+      "kind": "option",
+      "key": "right",
+      "value": "right"
+    },
+    {
+      "selector": "#minimapStyle",
+      "closest": "label",
+      "kind": "label",
+      "key": "minimapStyle"
+    },
+    {
+      "selector": "#minimapStyle",
+      "kind": "option",
+      "key": "realistic",
+      "value": "realistic"
+    },
+    {
+      "selector": "#minimapStyle",
+      "kind": "option",
+      "key": "simple",
+      "value": "simple"
+    },
+    {
+      "selector": "#minimapStyle",
+      "kind": "option",
+      "key": "empty",
+      "value": "empty"
+    },
+    {
+      "selector": "#queueAutoMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "queueAutoMode"
+    },
+    {
+      "selector": "#queueAutoMode",
+      "kind": "option",
+      "key": "queueAutoSearch",
+      "value": "search"
+    },
+    {
+      "selector": "#queueAutoMode",
+      "kind": "option",
+      "key": "queueAutoMenuSearch",
+      "value": "menu_search"
+    },
+    {
+      "selector": "#draftHideMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "draftHideMode"
+    },
+    {
+      "selector": "#draftHideMode",
+      "kind": "option",
+      "key": "draftHideAll",
+      "value": "all"
+    },
+    {
+      "selector": "#draftHideMode",
+      "kind": "option",
+      "key": "draftHideStreamerTeam",
+      "value": "streamer_team"
+    },
+    {
+      "selector": "#queueMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "queueMode"
+    },
+    {
+      "selector": "#queueMode",
+      "kind": "option",
+      "key": "partial",
+      "value": "partial"
+    },
+    {
+      "selector": "#queueMode",
+      "kind": "option",
+      "key": "full",
+      "value": "full"
+    },
+    {
+      "selector": "#matchIntelEnabled",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "pageIntel"
+    },
+    {
+      "selector": "#gameIntelSectionTitle",
+      "kind": "text",
+      "key": "gameIntelSection"
+    },
+    {
+      "selector": "#gameIntelSectionSummary",
+      "kind": "text",
+      "key": "gameIntelSectionSummary"
+    },
+    {
+      "selector": "#streamerStatsSectionSummary",
+      "kind": "text",
+      "key": "streamerStatsSectionSummary"
+    },
+    {
+      "selector": "#overlayPositionSectionSummary",
+      "kind": "text",
+      "key": "overlayPositionSectionSummary"
+    },
+    {
+      "selector": "#customNotablePlayersSectionSummary",
+      "kind": "text",
+      "key": "customNotablePlayersSectionSummary"
+    },
+    {
+      "selector": "#matchIntelEnabled",
+      "closest": "label",
+      "kind": "label",
+      "key": "matchIntelEnabled"
+    },
+    {
+      "selector": "#showPlayerRanks",
+      "closest": "label",
+      "kind": "label",
+      "key": "showPlayerRanks"
+    },
+    {
+      "selector": "#showPlayerFlags",
+      "closest": "label",
+      "kind": "label",
+      "key": "showPlayerFlags"
+    },
+    {
+      "selector": "#showAegisTimer",
+      "closest": "label",
+      "kind": "label",
+      "key": "showAegisTimer"
+    },
+    {
+      "selector": "#showRoshanTimer",
+      "closest": "label",
+      "kind": "label",
+      "key": "showRoshanTimer"
+    },
+    {
+      "selector": "#rankDisplayMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "rankDisplayMode"
+    },
+    {
+      "selector": "#rankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayFirstMinutes",
+      "value": "minutes"
+    },
+    {
+      "selector": "#rankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayFullGame",
+      "value": "full_game"
+    },
+    {
+      "selector": "#rankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayPreGameOnly",
+      "value": "pre_game_only"
+    },
+    {
+      "selector": "#rankDisplayMinutes",
+      "closest": "label",
+      "kind": "label",
+      "key": "rankDisplayMinutes"
+    },
+    {
+      "selector": "#streamerStatsWrap",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "pageStreamerStats"
+    },
+    {
+      "selector": "#streamerStatsTitle",
+      "kind": "text",
+      "key": "streamerStats"
+    },
+    {
+      "selector": "#streamerStatsHint",
+      "kind": "text",
+      "key": "streamerStatsHint"
+    },
+    {
+      "selector": "#streamerGoalTitle",
+      "kind": "text",
+      "key": "streamerGoal"
+    },
+    {
+      "selector": "#streamerGoalSectionSummary",
+      "kind": "text",
+      "key": "streamerGoalSectionSummary"
+    },
+    {
+      "selector": "#streamerGoalHint",
+      "kind": "text",
+      "key": "streamerGoalHint"
+    },
+    {
+      "selector": "#streamerMedalEyebrow",
+      "kind": "text",
+      "key": "streamerMedalEyebrow"
+    },
+    {
+      "selector": "#streamerStatWinsLabel",
+      "kind": "text",
+      "key": "streamerStatWins"
+    },
+    {
+      "selector": "#streamerStatLossesLabel",
+      "kind": "text",
+      "key": "streamerStatLosses"
+    },
+    {
+      "selector": "#streamerCurrentAccountLabel",
+      "kind": "text",
+      "key": "streamerCurrentAccount"
+    },
+    {
+      "selector": "#menuMmrOcrEnabledWrap",
+      "kind": "label",
+      "key": "menuMmrOcrEnabled"
+    },
+    {
+      "selector": "#pickMenuMmrOcrRegion",
+      "kind": "text",
+      "key": "pickMenuMmrOcrRegion"
+    },
+    {
+      "selector": "#clearMenuMmrOcrRegion",
+      "kind": "text",
+      "key": "clearMenuMmrOcrRegion"
+    },
+    {
+      "selector": "#saveMenuMmrOcrRegion",
+      "kind": "text",
+      "key": "saveMenuMmrOcrRegion"
+    },
+    {
+      "selector": "#showStreamerStats",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerStats"
+    },
+    {
+      "selector": "#showStreamerRankMedal",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerRankMedal"
+    },
+    {
+      "selector": "#showStreamerMmr",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmr"
+    },
+    {
+      "selector": "#showStreamerWinLoss",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerWinLoss"
+    },
+    {
+      "selector": "#streamerWinLossMenuPositionWrap",
+      "kind": "label",
+      "key": "streamerWinLossMenuPosition"
+    },
+    {
+      "selector": "#streamerWinLossGamePositionWrap",
+      "kind": "label",
+      "key": "streamerWinLossGamePosition"
+    }
+  ],
+  "hideStreamerStatsDuringDraft": [
+    {
+      "selector": "#hideStreamerStatsDuringDraft",
+      "closest": "label",
+      "kind": "label",
+      "key": "hideStreamerStatsDuringDraft"
+    },
+    {
+      "selector": "#showStreamerMmrGoal",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoal"
+    },
+    {
+      "selector": "#showStreamerMmrGoalInMenu",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalInMenu"
+    },
+    {
+      "selector": "#showStreamerMmrGoalDuringDraft",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalDuringDraft"
+    },
+    {
+      "selector": "#showStreamerMmrGoalInGame",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalInGame"
+    },
+    {
+      "selector": "#showStreamerMmrGoalProgress",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalProgress"
+    },
+    {
+      "selector": "#showStreamerMmrGoalBackground",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalBackground"
+    },
+    {
+      "selector": "#showStreamerMmrGoalCurrent",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalCurrent"
+    },
+    {
+      "selector": "#showStreamerMmrGoalStart",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalStart"
+    },
+    {
+      "selector": "#showStreamerMmrGoalTarget",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalTarget"
+    },
+    {
+      "selector": "#showStreamerMmrGoalDelta",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalDelta"
+    },
+    {
+      "selector": "#showStreamerMmrGoalRecord",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalRecord"
+    },
+    {
+      "selector": "#showStreamerMmrGoalWinRate",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalWinRate"
+    },
+    {
+      "selector": "#showStreamerMmrGoalEta",
+      "closest": "label",
+      "kind": "label",
+      "key": "showStreamerMmrGoalEta"
+    },
+    {
+      "selector": "#resetStreamerGoalRecord",
+      "kind": "text",
+      "key": "resetStreamerGoalRecord"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplateWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalTemplate"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateClassic",
+      "value": "classic"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateBubbles",
+      "value": "bubbles"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateNeon",
+      "value": "neon"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateMinimal",
+      "value": "minimal"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateLightning",
+      "value": "lightning"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateEye",
+      "value": "eye"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateScanner",
+      "value": "scanner"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateShimmer",
+      "value": "shimmer"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateComet",
+      "value": "comet"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateAurora",
+      "value": "aurora"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplatePulse",
+      "value": "pulse"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateSegments",
+      "value": "segments"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateLiquid",
+      "value": "liquid"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateEqualizer",
+      "value": "equalizer"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateHeartbeat",
+      "value": "heartbeat"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateSparks",
+      "value": "sparks"
+    },
+    {
+      "selector": "#streamerMmrGoalTemplate",
+      "kind": "option",
+      "key": "streamerMmrGoalTemplateGlitch",
+      "value": "glitch"
+    },
+    {
+      "selector": "#streamerMmrGoalFillStartWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalFillStart"
+    },
+    {
+      "selector": "#streamerMmrGoalFillEndWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalFillEnd"
+    },
+    {
+      "selector": "#streamerMmrGoalTrackWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalTrack"
+    },
+    {
+      "selector": "#streamerMmrGoalAccentWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalAccent"
+    },
+    {
+      "selector": "#streamerMmrGoalTextWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalText"
+    },
+    {
+      "selector": "#streamerMmrGoalBarHeightWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalBarHeight"
+    },
+    {
+      "selector": "#streamerMmrGoalBarRadiusWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalBarRadius"
+    },
+    {
+      "selector": "#streamerMmrGoalGlowWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalGlow"
+    },
+    {
+      "selector": "#streamerMmrGoalAnimationSpeedWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalAnimationSpeed"
+    },
+    {
+      "selector": "#streamerMmrGoalPaddingTopWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalPaddingTop"
+    },
+    {
+      "selector": "#streamerMmrGoalPaddingRightWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalPaddingRight"
+    },
+    {
+      "selector": "#streamerMmrGoalPaddingBottomWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalPaddingBottom"
+    },
+    {
+      "selector": "#streamerMmrGoalPaddingLeftWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalPaddingLeft"
+    },
+    {
+      "selector": "#streamerMmrGoalAnimated",
+      "closest": "label",
+      "kind": "label",
+      "key": "streamerMmrGoalAnimated"
+    },
+    {
+      "selector": "#streamerMmrGoalStartPrefixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalStartPrefix"
+    },
+    {
+      "selector": "#streamerMmrGoalStartSuffixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalStartSuffix"
+    },
+    {
+      "selector": "#streamerMmrGoalCurrentPrefixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalCurrentPrefix"
+    },
+    {
+      "selector": "#streamerMmrGoalCurrentSuffixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalCurrentSuffix"
+    },
+    {
+      "selector": "#streamerMmrGoalTargetPrefixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalTargetPrefix"
+    },
+    {
+      "selector": "#streamerMmrGoalTargetSuffixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalTargetSuffix"
+    },
+    {
+      "selector": "#streamerMmrGoalDeltaPrefixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalDeltaPrefix"
+    },
+    {
+      "selector": "#streamerMmrGoalDeltaSuffixWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalDeltaSuffix"
+    },
+    {
+      "selector": "#streamerMmrGoalCustomCssWrap",
+      "kind": "label",
+      "key": "streamerMmrGoalCustomCss"
+    },
+    {
+      "selector": "#streamerGoalCssHint",
+      "kind": "text",
+      "key": "streamerGoalCssHint"
+    }
+  ],
+  "streamerMedalSource": [
+    {
+      "selector": "#streamerMedalSourceWrap",
+      "kind": "label",
+      "key": "streamerMedalSource"
+    },
+    {
+      "selector": "#streamerMedalSource",
+      "kind": "option",
+      "key": "streamerMedalAuto",
+      "value": "auto"
+    },
+    {
+      "selector": "#streamerMedalSource",
+      "kind": "option",
+      "key": "streamerMedalAccount",
+      "value": "account"
+    },
+    {
+      "selector": "#streamerMedalSource",
+      "kind": "option",
+      "key": "streamerMedalMmr",
+      "value": "mmr"
+    },
+    {
+      "selector": "#streamerMmrWrap",
+      "kind": "label",
+      "key": "streamerMmr"
+    },
+    {
+      "selector": "#streamerGoalMmrWrap",
+      "kind": "label",
+      "key": "streamerGoalMmr"
+    },
+    {
+      "selector": "#streamerGoalStartMmrWrap",
+      "kind": "label",
+      "key": "streamerGoalStartMmr"
+    },
+    {
+      "selector": "#autoUpdateStreamerMmr",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoUpdateStreamerMmr"
+    },
+    {
+      "selector": "#streamerMmrWinDeltaWrap",
+      "kind": "label",
+      "key": "streamerMmrWinDelta"
+    },
+    {
+      "selector": "#streamerMmrLossDeltaWrap",
+      "kind": "label",
+      "key": "streamerMmrLossDelta"
+    },
+    {
+      "selector": "#resetStreamerStats",
+      "kind": "text",
+      "key": "resetStreamerStats"
+    },
+    {
+      "selector": "#restoreStreamerStats",
+      "kind": "text",
+      "key": "restoreStreamerStats"
+    },
+    {
+      "selector": "#streamerAccountsTitle",
+      "kind": "text",
+      "key": "streamerAccounts"
+    },
+    {
+      "selector": "#streamerAccountsSectionSummary",
+      "kind": "text",
+      "key": "streamerAccountsSectionSummary"
+    },
+    {
+      "selector": "#streamerAccountsHint",
+      "kind": "text",
+      "key": "streamerAccountsHint"
+    },
+    {
+      "selector": "#streamerSettingsAccountWrap",
+      "kind": "label",
+      "key": "streamerSettingsAccount"
+    },
+    {
+      "selector": "#streamerAccountIdWrap",
+      "kind": "label",
+      "key": "streamerAccountId"
+    },
+    {
+      "selector": "#streamerAccountLabelWrap",
+      "kind": "label",
+      "key": "streamerAccountLabel"
+    },
+    {
+      "selector": "#streamerAccountMmrWrap",
+      "kind": "label",
+      "key": "streamerAccountMmr"
+    }
+  ],
+  "cancelStreamerAccountEdit": [
+    {
+      "selector": "#cancelStreamerAccountEdit",
+      "kind": "text",
+      "key": "cancelStreamerAccountEdit"
+    },
+    {
+      "selector": "#streamerAccountListCurrent",
+      "kind": "text",
+      "key": "streamerAccountListCurrent"
+    },
+    {
+      "selector": "#streamerAccountListId",
+      "kind": "text",
+      "key": "streamerAccountId"
+    },
+    {
+      "selector": "#streamerAccountListLabel",
+      "kind": "text",
+      "key": "streamerAccountLabel"
+    },
+    {
+      "selector": "#streamerAccountListMmr",
+      "kind": "text",
+      "key": "streamerAccountListMmr"
+    },
+    {
+      "selector": "#streamerAccountListSession",
+      "kind": "text",
+      "key": "streamerAccountListSession"
+    },
+    {
+      "selector": "#streamerAccountListActions",
+      "kind": "text",
+      "key": "streamerAccountListActions"
+    },
+    {
+      "selector": "#streamerMmrAutomationTitle",
+      "kind": "text",
+      "key": "streamerMmrAutomation"
+    },
+    {
+      "selector": "#streamerMmrAutomationSectionSummary",
+      "kind": "text",
+      "key": "streamerMmrAutomationSectionSummary"
+    },
+    {
+      "selector": "#streamerMmrAutomationHint",
+      "kind": "text",
+      "key": "streamerMmrAutomationHint"
+    },
+    {
+      "selector": "#overlayPositionTitle",
+      "kind": "text",
+      "key": "overlayPositionTitle"
+    },
+    {
+      "selector": "#overlayPositionHint",
+      "kind": "text",
+      "key": "overlayPositionHint"
+    },
+    {
+      "selector": "#overlayPositionTargetWrap",
+      "kind": "label",
+      "key": "overlayPositionTarget"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "streamerStatsMenuPosition",
+      "value": "streamerStatsMenu"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "streamerStatsGamePosition",
+      "value": "streamerStatsGame"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "streamerMmrGoalMenuPosition",
+      "value": "streamerMmrGoalMenu"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "streamerMmrGoalGamePosition",
+      "value": "streamerMmrGoalGame"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "roshanTimerPosition",
+      "value": "roshanTimer"
+    },
+    {
+      "selector": "#overlayPositionTarget",
+      "kind": "option",
+      "key": "predictionOverlayPosition",
+      "value": "predictionOverlay"
+    },
+    {
+      "selector": "#overlayPreviewBackgroundWrap",
+      "kind": "label",
+      "key": "overlayPreviewBackground"
+    },
+    {
+      "selector": "#overlayPreviewBackground",
+      "kind": "option",
+      "key": "overlayPreviewScreenshot",
+      "value": "screenshot"
+    },
+    {
+      "selector": "#overlayPreviewBackground",
+      "kind": "option",
+      "key": "overlayPreviewBlack",
+      "value": "black"
+    },
+    {
+      "selector": "#overlayPreviewBackground",
+      "kind": "option",
+      "key": "overlayPreviewWhite",
+      "value": "white"
+    },
+    {
+      "selector": "#streamerStatsMenuPositionTitle",
+      "kind": "text",
+      "key": "streamerStatsMenuPosition"
+    },
+    {
+      "selector": "#streamerStatsGamePositionTitle",
+      "kind": "text",
+      "key": "streamerStatsGamePosition"
+    },
+    {
+      "selector": "#streamerMmrGoalMenuPositionTitle",
+      "kind": "text",
+      "key": "streamerMmrGoalMenuPosition"
+    },
+    {
+      "selector": "#streamerMmrGoalGamePositionTitle",
+      "kind": "text",
+      "key": "streamerMmrGoalGamePosition"
+    },
+    {
+      "selector": "#roshanTimerPositionTitle",
+      "kind": "text",
+      "key": "roshanTimerPosition"
+    },
+    {
+      "selector": "#predictionOverlayPositionTitle",
+      "kind": "text",
+      "key": "predictionOverlayPosition"
+    }
+  ],
+  "overlayPositionResetAll": [
+    {
+      "selector": "#resetAllOverlayPositions",
+      "kind": "text",
+      "key": "overlayPositionResetAll"
+    },
+    {
+      "selector": "#customNotablePlayersTitle",
+      "kind": "text",
+      "key": "customNotablePlayers"
+    },
+    {
+      "selector": "#customNotablePlayersHint",
+      "kind": "text",
+      "key": "customNotablePlayersHint"
+    },
+    {
+      "selector": "#notablePlayerIdWrap",
+      "kind": "label",
+      "key": "notablePlayerId"
+    },
+    {
+      "selector": "#notablePlayerNameWrap",
+      "kind": "label",
+      "key": "notablePlayerName"
+    },
+    {
+      "selector": "#notablePlayerCountryWrap",
+      "kind": "label",
+      "key": "notablePlayerCountry"
+    }
+  ],
+  "cancelNotablePlayerEdit": [
+    {
+      "selector": "#cancelNotablePlayerEdit",
+      "kind": "text",
+      "key": "cancelNotablePlayerEdit"
+    },
+    {
+      "selector": "#notablePlayerListId",
+      "kind": "text",
+      "key": "notablePlayerId"
+    },
+    {
+      "selector": "#notablePlayerListName",
+      "kind": "text",
+      "key": "notablePlayerName"
+    },
+    {
+      "selector": "#notablePlayerListCountry",
+      "kind": "text",
+      "key": "notablePlayerCountry"
+    },
+    {
+      "selector": "#notablePlayerListActions",
+      "kind": "text",
+      "key": "notablePlayerListActions"
+    },
+    {
+      "selector": "#manualMinimap",
+      "kind": "text",
+      "key": "minimap"
+    },
+    {
+      "selector": "#manualTopBar",
+      "kind": "text",
+      "key": "topBar"
+    },
+    {
+      "selector": "#manualQueue",
+      "kind": "text",
+      "key": "queue"
+    }
+  ],
+  "twitchPanel": [
+    {
+      "selector": "#deploymentMode",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "twitchPanel"
+    },
+    {
+      "selector": "#deploymentMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "deploymentMode"
+    },
+    {
+      "selector": "#deploymentMode",
+      "kind": "option",
+      "key": "local",
+      "value": "local"
+    },
+    {
+      "selector": "#deploymentMode",
+      "kind": "option",
+      "key": "server",
+      "value": "server"
+    },
+    {
+      "selector": "#publicBaseUrl",
+      "closest": "label",
+      "kind": "label",
+      "key": "publicUrl"
+    },
+    {
+      "selector": "#clientId",
+      "closest": "label",
+      "kind": "label",
+      "key": "clientId"
+    },
+    {
+      "selector": "#clientSecret",
+      "closest": "label",
+      "kind": "label",
+      "key": "clientSecret"
+    },
+    {
+      "selector": "#clientSecret",
+      "kind": "placeholder",
+      "key": "clientSecretPlaceholder"
+    },
+    {
+      "selector": "#twitchChannelMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "channelMode"
+    },
+    {
+      "selector": "#twitchChannelMode",
+      "kind": "option",
+      "key": "personalAccount",
+      "value": "personal"
+    },
+    {
+      "selector": "#twitchChannelMode",
+      "kind": "option",
+      "key": "separateAccount",
+      "value": "separate"
+    },
+    {
+      "selector": "#targetChannelLogin",
+      "closest": "label",
+      "kind": "label",
+      "key": "streamerLogin"
+    }
+  ],
+  "disconnect": [
+    {
+      "selector": "#logoutTwitch",
+      "kind": "text",
+      "key": "disconnect"
+    },
+    {
+      "selector": "#resolveTwitchChannel",
+      "kind": "text",
+      "key": "bindChannel"
+    },
+    {
+      "selector": "#effectiveRedirectUri",
+      "parent": true,
+      "kind": "prefix",
+      "key": "redirectUri"
+    },
+    {
+      "selector": "#predictionForm",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "predictions"
+    }
+  ],
+  "windowSec": [
+    {
+      "selector": "#predictionWindow",
+      "closest": "label",
+      "kind": "label",
+      "key": "windowSec"
+    },
+    {
+      "selector": "#autoLockAtGameStart",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoLockAtGameStart"
+    },
+    {
+      "selector": "#autoLockAtGameSeconds",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoLockAtGameSeconds"
+    },
+    {
+      "selector": "#autoLockAtGameSecondsHint",
+      "kind": "text",
+      "key": "autoLockAtGameSecondsHint"
+    },
+    {
+      "selector": "#autoCreate",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoCreate"
+    },
+    {
+      "selector": "#forceStreamOnline",
+      "closest": "label",
+      "kind": "label",
+      "key": "forceStreamOnline"
+    },
+    {
+      "selector": "#forceStreamOnlineHint",
+      "kind": "text",
+      "key": "forceStreamOnlineHint"
+    },
+    {
+      "selector": "#autoResolve",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoResolve"
+    },
+    {
+      "selector": "#cancelUncontestedPrediction",
+      "closest": "label",
+      "kind": "label",
+      "key": "cancelUncontestedPrediction"
+    },
+    {
+      "selector": "#cancelUncontestedHint",
+      "kind": "text",
+      "key": "cancelUncontestedHint"
+    },
+    {
+      "selector": "#autoCancelInvalidGame",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoCancelInvalidGame"
+    },
+    {
+      "selector": "#predictionSelectionMode",
+      "closest": "label",
+      "kind": "label",
+      "key": "typeMode"
+    },
+    {
+      "selector": "#predictionSelectionMode",
+      "kind": "option",
+      "key": "selectedMode",
+      "value": "selected"
+    },
+    {
+      "selector": "#predictionSelectionMode",
+      "kind": "option",
+      "key": "randomMode",
+      "value": "random"
+    },
+    {
+      "selector": "#selectedPredictionTypeWrap",
+      "kind": "label",
+      "key": "selectedType"
+    },
+    {
+      "selector": "#predictionTypeForm",
+      "child": "button[type=\"submit\"]",
+      "kind": "text",
+      "key": "saveSettings"
+    }
+  ],
+  "create": [
+    {
+      "selector": "#createPrediction",
+      "kind": "text",
+      "key": "create"
+    },
+    {
+      "selector": "#lockPrediction",
+      "kind": "text",
+      "key": "lock"
+    },
+    {
+      "selector": "#cancelPrediction",
+      "kind": "text",
+      "key": "cancel"
+    },
+    {
+      "selector": "#resolveWin",
+      "kind": "text",
+      "key": "resolveYes"
+    },
+    {
+      "selector": "#resolveLose",
+      "kind": "text",
+      "key": "resolveNo"
+    },
+    {
+      "selector": "#spectatorCreatePrediction",
+      "kind": "text",
+      "key": "create"
+    },
+    {
+      "selector": "#spectatorLockPrediction",
+      "kind": "text",
+      "key": "lock"
+    },
+    {
+      "selector": "#spectatorCancelPrediction",
+      "kind": "text",
+      "key": "cancel"
+    },
+    {
+      "selector": "#spectatorResolveWin",
+      "kind": "text",
+      "key": "resolveYes"
+    },
+    {
+      "selector": "#spectatorResolveLose",
+      "kind": "text",
+      "key": "resolveNo"
+    }
+  ],
+  "matchIntelEnabled": [
+    {
+      "selector": "#spectatorMatchIntelEnabled",
+      "closest": "label",
+      "kind": "label",
+      "key": "matchIntelEnabled"
+    },
+    {
+      "selector": "#spectatorGameLabelEnabled",
+      "closest": "label",
+      "kind": "label",
+      "key": "spectatorGameLabel"
+    },
+    {
+      "selector": "#spectatorGameLabelTemplateWrap",
+      "kind": "label",
+      "key": "spectatorGameLabelText"
+    }
+  ],
+  "showPlayerRanks": [
+    {
+      "selector": "#spectatorShowPlayerRanks",
+      "closest": "label",
+      "kind": "label",
+      "key": "showPlayerRanks"
+    },
+    {
+      "selector": "#spectatorShowPlayerFlags",
+      "closest": "label",
+      "kind": "label",
+      "key": "showPlayerFlags"
+    },
+    {
+      "selector": "#spectatorShowAegisTimer",
+      "closest": "label",
+      "kind": "label",
+      "key": "showAegisTimer"
+    },
+    {
+      "selector": "#spectatorShowRoshanTimer",
+      "closest": "label",
+      "kind": "label",
+      "key": "showRoshanTimer"
+    },
+    {
+      "selector": "#spectatorRankDisplayModeWrap",
+      "kind": "label",
+      "key": "rankDisplayMode"
+    },
+    {
+      "selector": "#spectatorRankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayFirstMinutes",
+      "value": "minutes"
+    },
+    {
+      "selector": "#spectatorRankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayFullGame",
+      "value": "full_game"
+    },
+    {
+      "selector": "#spectatorRankDisplayMode",
+      "kind": "option",
+      "key": "rankDisplayPreGameOnly",
+      "value": "pre_game_only"
+    },
+    {
+      "selector": "#spectatorRankDisplayMinutesWrap",
+      "kind": "label",
+      "key": "rankDisplayMinutes"
+    },
+    {
+      "selector": "#dotaPath",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "dotaGsi"
+    },
+    {
+      "selector": "#dotaPath",
+      "closest": "label",
+      "kind": "label",
+      "key": "dotaFolder"
+    },
+    {
+      "selector": "#detectDota",
+      "kind": "text",
+      "key": "findDota"
+    },
+    {
+      "selector": "#installGsi",
+      "kind": "text",
+      "key": "installGsi"
+    },
+    {
+      "selector": "#installGsi",
+      "closest": "article",
+      "child": ".muted",
+      "kind": "text",
+      "key": "gsiHelp"
+    },
+    {
+      "selector": "#updatesTitle",
+      "kind": "text",
+      "key": "updatesTitle"
+    },
+    {
+      "selector": "#autoInstallUpdates",
+      "closest": "label",
+      "kind": "label",
+      "key": "autoInstallUpdates"
+    },
+    {
+      "selector": "#checkUpdates",
+      "kind": "text",
+      "key": "checkUpdates"
+    },
+    {
+      "selector": "#installUpdate",
+      "kind": "text",
+      "key": "installUpdate"
+    }
+  ],
+  "backupTitle": [
+    {
+      "selector": "#backupTitle",
+      "kind": "text",
+      "key": "backupTitle"
+    },
+    {
+      "selector": "#backupAll",
+      "closest": "label",
+      "kind": "label",
+      "key": "backupAll"
+    },
+    {
+      "selector": "#exportBackup",
+      "kind": "text",
+      "key": "exportBackup"
+    },
+    {
+      "selector": "#importBackupLabel",
+      "kind": "text",
+      "key": "importBackup"
+    }
+  ],
+  "assetsTitle": [
+    {
+      "selector": "#draftScreenshotAsset",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "assetsTitle"
+    },
+    {
+      "selector": "#draftScreenshotAsset",
+      "closest": "label",
+      "kind": "label",
+      "key": "draftImage"
+    },
+    {
+      "selector": "#queueScreenshotAsset",
+      "closest": "label",
+      "kind": "label",
+      "key": "queueImage"
+    },
+    {
+      "selector": "#events",
+      "closest": "article",
+      "child": "h2",
+      "kind": "text",
+      "key": "journal"
+    }
+  ]
+}

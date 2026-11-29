@@ -2,8 +2,10 @@
 #![forbid(unsafe_code)]
 
 mod activity;
-#[cfg(target_arch = "wasm32")]
+pub mod automation;
+#[cfg(all(target_arch = "wasm32", feature = "js-api"))]
 mod bindings;
+pub mod config;
 pub mod draft;
 mod events;
 pub mod gsi;
@@ -13,8 +15,11 @@ mod json;
 pub mod ocr;
 pub mod players;
 pub mod prediction;
+mod prediction_settings;
 pub mod protection;
 pub mod rank;
 pub mod roster;
 pub mod stats;
 pub mod stream_settings;
+pub mod summary;
+pub mod template;

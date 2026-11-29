@@ -53,7 +53,21 @@ cargo test --locked --workspace
 npm run test:rust-parity
 ```
 
-Commit updated generated modules alongside changes to their Rust sources. The parity test replays fixtures against commit `5172c2c` and requires its Git history. To compare both OBS implementations in Chromium, run `node scripts/test-overlay-parity.cjs` with Playwright installed and its Chromium browser available. Optionally set `PLAYWRIGHT_MODULE` and `PLAYWRIGHT_BROWSER` to an existing installation. To smoke-test a packaged Windows build, pass its unpacked directory to `scripts/test-windows-launcher.ps1 -ReleaseDirectory <path>`.
+Run the native HTTP preview from the repository root with `cargo run --locked -p dota-server`. It listens on port 37273 and stores its settings separately under `output/native-preview`. Set `PORT` to use another port. The preview serves the dashboard and OBS files, handles Dota GSI, streamer statistics, screenshot uploads, configuration backups, Twitch OAuth, chat and manual predictions. The Rust Twitch tests use a loopback OAuth and Helix fixture. The full desktop application still starts with `npm start`.
+
+The HTTP contract tests can exercise either host. To run them against Rust on Windows:
+
+```powershell
+cargo build --locked -p dota-server
+$env:DOTASTREAMKIT_TEST_SERVER_BIN = (Resolve-Path target/debug/dota-server.exe).Path
+npm run test:server-api
+npm run test:server-security
+Remove-Item Env:DOTASTREAMKIT_TEST_SERVER_BIN
+```
+
+On Linux and macOS set the same variable to the absolute path of `target/debug/dota-server`. Rebuild bundled minimap art after editing its source images with `npm run build:stock-assets`.
+
+Commit updated generated modules alongside changes to their Rust sources. The parity test replays fixtures against commit `5172c2c` and requires its Git history. To compare the dashboard and OBS implementations in Chromium, run `node scripts/test-dashboard-parity.cjs` and `node scripts/test-overlay-parity.cjs` with Playwright installed and its Chromium browser available. Optionally set `PLAYWRIGHT_MODULE` and `PLAYWRIGHT_BROWSER` to an existing installation. To smoke-test a packaged Windows build, pass its unpacked directory to `scripts/test-windows-launcher.ps1 -ReleaseDirectory <path>`.
 
 ## Useful Checks
 

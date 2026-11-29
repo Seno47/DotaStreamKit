@@ -293,7 +293,7 @@ function __wbg_get_imports() {
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("MessageEvent")], shim_idx: 3, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_7b1f0426ffb02ca8___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_8e993e143cf38133___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
@@ -344,8 +344,8 @@ function wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___wasm_bin
     }
 }
 
-function wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_7b1f0426ffb02ca8___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_(arg0, arg1, arg2) {
-    const ret = wasm.wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_7b1f0426ffb02ca8___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_(arg0, arg1, arg2);
+function wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_8e993e143cf38133___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_(arg0, arg1, arg2) {
+    const ret = wasm.wasm_bindgen_2d7c941e9d862d70___convert__closures_____invoke___web_sys_8e993e143cf38133___features__gen_MessageEvent__MessageEvent__core_d941ad8722425d2e___result__Result_____wasm_bindgen_2d7c941e9d862d70___JsValue___true_(arg0, arg1, arg2);
     if (ret[1]) {
         throw takeFromExternrefTable0(ret[0]);
     }

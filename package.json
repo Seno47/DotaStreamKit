@@ -39,6 +39,7 @@
     "test:screen-capture": "node scripts/test-screen-capture.js",
     "test:server-api": "node scripts/test-server-api.js",
     "test:server-security": "node scripts/test-server-security.js",
+    "build:stock-assets": "node scripts/build-stock-assets.js",
     "optimize:assets": "node scripts/optimize-assets.js",
     "extract:dota-assets": "powershell -ExecutionPolicy Bypass -File scripts/extract-dota-assets.ps1",
     "install:gsi": "powershell -ExecutionPolicy Bypass -File scripts/install-gsi.ps1",

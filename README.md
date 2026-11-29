@@ -422,7 +422,7 @@ npm run stop
 npm start
 ```
 
-Игровые правила и OBS-оверлей собираются из Rust в WebAssembly. Для обычного запуска готовые модули уже есть в репозитории. Сборка Windows-лаунчера и обновлятора требует Rust и инструментов MSVC. [Сборка и проверка модулей](CONTRIBUTING.md#rust-development).
+Игровые правила, OBS-оверлей и часть панели управления собираются из Rust в WebAssembly. Для отдельного запуска нативного HTTP-сервера из корня репозитория используйте `cargo run --locked -p dota-server`. По умолчанию он хранит данные в `output/native-preview`. Для обычного запуска готовые модули уже есть в репозитории. Сборка Windows-лаунчера и обновлятора требует Rust и инструментов MSVC. [Сборка и проверка модулей](CONTRIBUTING.md#rust-development).
 
 
 В релизной сборке просто закрой старое окно/процесс DotaStreamKit и запусти заново.
@@ -817,7 +817,7 @@ npm run stop
 npm start
 ```
 
-The game rules and the OBS overlay compile from Rust to WebAssembly. The repository includes the modules for normal startup. Building the Windows launcher and updater requires Rust and the MSVC build tools. [Rust build and test commands](CONTRIBUTING.md#rust-development).
+The game rules, OBS overlay and part of the dashboard compile from Rust to WebAssembly. Run the native HTTP preview from the repository root with `cargo run --locked -p dota-server`. Its default data directory is `output/native-preview`. The repository includes the modules for normal startup. Building the Windows launcher and updater requires Rust and the MSVC build tools. [Rust build and test commands](CONTRIBUTING.md#rust-development).
 
 
 For release builds, close the old DotaStreamKit process and start it again.

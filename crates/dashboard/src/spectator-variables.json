@@ -1,0 +1,130 @@
+[
+  {
+    "variable": "{radiant_team}",
+    "label": "команда Radiant"
+  },
+  {
+    "variable": "{dire_team}",
+    "label": "команда Dire"
+  },
+  {
+    "variable": "{winning_team}",
+    "label": "победившая команда после игры"
+  },
+  {
+    "variable": "{match_id}",
+    "label": "ID матча"
+  },
+  {
+    "variable": "{radiant_heroes}",
+    "label": "герои Radiant списком"
+  },
+  {
+    "variable": "{dire_heroes}",
+    "label": "герои Dire списком"
+  },
+  {
+    "variable": "{radiant_hero_1}",
+    "label": "герой Radiant слот 1"
+  },
+  {
+    "variable": "{radiant_hero_2}",
+    "label": "герой Radiant слот 2"
+  },
+  {
+    "variable": "{radiant_hero_3}",
+    "label": "герой Radiant слот 3"
+  },
+  {
+    "variable": "{radiant_hero_4}",
+    "label": "герой Radiant слот 4"
+  },
+  {
+    "variable": "{radiant_hero_5}",
+    "label": "герой Radiant слот 5"
+  },
+  {
+    "variable": "{dire_hero_1}",
+    "label": "герой Dire слот 1"
+  },
+  {
+    "variable": "{dire_hero_2}",
+    "label": "герой Dire слот 2"
+  },
+  {
+    "variable": "{dire_hero_3}",
+    "label": "герой Dire слот 3"
+  },
+  {
+    "variable": "{dire_hero_4}",
+    "label": "герой Dire слот 4"
+  },
+  {
+    "variable": "{dire_hero_5}",
+    "label": "герой Dire слот 5"
+  },
+  {
+    "variable": "{radiant_player_1}",
+    "label": "игрок Radiant слот 1"
+  },
+  {
+    "variable": "{radiant_player_2}",
+    "label": "игрок Radiant слот 2"
+  },
+  {
+    "variable": "{radiant_player_3}",
+    "label": "игрок Radiant слот 3"
+  },
+  {
+    "variable": "{radiant_player_4}",
+    "label": "игрок Radiant слот 4"
+  },
+  {
+    "variable": "{radiant_player_5}",
+    "label": "игрок Radiant слот 5"
+  },
+  {
+    "variable": "{dire_player_1}",
+    "label": "игрок Dire слот 1"
+  },
+  {
+    "variable": "{dire_player_2}",
+    "label": "игрок Dire слот 2"
+  },
+  {
+    "variable": "{dire_player_3}",
+    "label": "игрок Dire слот 3"
+  },
+  {
+    "variable": "{dire_player_4}",
+    "label": "игрок Dire слот 4"
+  },
+  {
+    "variable": "{dire_player_5}",
+    "label": "игрок Dire слот 5"
+  },
+  {
+    "variable": "{radiant_kills}",
+    "label": "убийства Radiant"
+  },
+  {
+    "variable": "{dire_kills}",
+    "label": "убийства Dire"
+  },
+  {
+    "variable": "{total_kills}",
+    "label": "убийства обеих команд"
+  },
+  {
+    "variable": "{clock_minutes}",
+    "label": "текущая минута игры"
+  },
+  {
+    "variable": "{target}",
+    "label": "случайная цель из диапазона"
+  },
+  {
+    "variable": "{minute}",
+    "label": "выбранная минута"
+  }
+]

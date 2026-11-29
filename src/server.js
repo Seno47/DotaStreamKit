@@ -28,13 +28,11 @@ import {
 import { core, encode } from './rust-core.js';
 import {
   applyStreamerMatchResult,
-  normalizeStreamerStatsConfig,
   normalizeStreamerStatsState,
   repairMojibakeText,
   resetStreamerGoalRecord,
   resetStreamerSession,
   restorePreviousStreamerSession,
-  selectStreamerMedal,
   updateStreamerSessionPresence
 } from './streamer-stats.js';
 import { merge } from './safe-merge.js';
@@ -92,30 +90,10 @@ const activePredictionSyncMs = 15000;
 const twitchRequestTimeoutMs = 10000;
 const twitchValidationIntervalMs = 60 * 60 * 1000;
 const oauthStateTtlMs = 10 * 60 * 1000;
-const leftGameViewPredictionCancelDelaySeconds = 15;
 const playerRankCacheTtlMs = 12 * 60 * 60 * 1000;
 const playerRankFailureTtlMs = 15 * 60 * 1000;
 const inGameStatePattern = /HERO_SELECTION|STRATEGY_TIME|TEAM_SHOWCASE|PRE_GAME|GAME_IN_PROGRESS|POST_GAME/i;
 const dotaProcessName = 'dota2.exe';
-const customPredictionConditions = ['game_duration_at_least', 'metric_reaches_target', 'metric_by_minute'];
-const customPredictionMetrics = [
-  'clock_minutes',
-  'kills',
-  'deaths',
-  'assists',
-  'last_hits',
-  'denies',
-  'level',
-  'team_kills',
-  'team_deaths',
-  'team_assists',
-  'enemy_kills',
-  'enemy_deaths',
-  'enemy_assists',
-  'total_kills',
-  'total_deaths',
-  'total_assists'
-];
 const defaultConfig = JSON.parse(await readFile(join(__dirname, 'default-config.json'), 'utf8'));
 defaultConfig.twitch.redirectUri = `http://localhost:${port}/auth/twitch/callback`;
 
@@ -759,6 +737,7 @@ async function deleteTwitchTokenBackup() {
 }
 
 async function migrateLegacyLocalDataDir() {
+  if (process.env.DOTASTREAMKIT_SKIP_LEGACY_DATA === '1') return;
   const legacyDataDir = join(rootDir, 'data');
   if (samePath(legacyDataDir, dataDir)) return;
   try {
@@ -814,8 +793,10 @@ function samePath(a, b) {
 
 async function ensureGeneratedAssets() {
   await seedDefaultAssets();
-  await ensureBaseWardAssets();
-  await rebuildMinimapAssets();
+  for (const name of ['ward-eye-green.png', 'sentry-eye-green.png', 'minimap-wards.png',
+    ...['realistic', 'simple', 'empty'].map(style => `fake-minimap-vision-${style}.png`)]) {
+    await copyFile(join(defaultAssetDir, 'generated', name), join(assetDir, name));
+  }
   try {
     await stat(join(assetDir, 'draft-screenshot.png'));
     await buildSlotsFromDraftScreenshot();
@@ -850,241 +831,6 @@ async function copyDefaultAsset(name, skipIfExists = true) {
   } catch {
     return false;
   }
-}
-
-async function ensureBaseWardAssets() {
-  const wardCopied = await copyDefaultAsset('ward-eye.png');
-  if (!wardCopied) {
-    try {
-      await stat(join(assetDir, 'ward-eye.png'));
-    } catch {
-      await writeFile(join(assetDir, 'ward-eye.png'), await generateWardEyePng());
-    }
-  }
-  const sentryCopied = await copyDefaultAsset('sentry-eye.png');
-  if (!sentryCopied) {
-    try {
-      await stat(join(assetDir, 'sentry-eye.png'));
-    } catch {
-      await writeFile(join(assetDir, 'sentry-eye.png'), await generateSentryEyePng());
-    }
-  }
-}
-
-async function rebuildMinimapAssets() {
-  await writeFile(join(assetDir, 'ward-eye-green.png'), await makeDotaMinimapIcon(join(assetDir, 'ward-eye.png'), 64, 36));
-  await writeFile(join(assetDir, 'sentry-eye-green.png'), await makeDotaMinimapIcon(join(assetDir, 'sentry-eye.png'), 64, 36));
-  await writeFile(join(assetDir, 'minimap-wards.png'), await generateMinimapWardsPng());
-  for (const style of ['realistic', 'simple', 'empty']) {
-    await writeFile(join(assetDir, `fake-minimap-vision-${style}.png`), await generateFakeMinimapVisionPng(style));
-  }
-}
-
-async function generateWardEyePng() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18" viewBox="0 0 32 18">
-    <path d="M2 9C5.9 3.1 10.7 1.2 16 1.2S26.1 3.1 30 9c-3.9 5.9-8.7 7.8-14 7.8S5.9 14.9 2 9Z" fill="#1cff22"/>
-    <path d="M4.7 9C8.2 4.9 12 3.5 16 3.5S23.8 4.9 27.3 9c-3.5 4.1-7.3 5.5-11.3 5.5S8.2 13.1 4.7 9Z" fill="#75ff61"/>
-    <ellipse cx="16" cy="9" rx="6.4" ry="5.2" fill="#0b1c12"/>
-    <ellipse cx="16" cy="9" rx="3.4" ry="2.8" fill="#020604"/>
-    <circle cx="18.4" cy="7.2" r="1.2" fill="#caffbc" opacity="0.9"/>
-  </svg>`;
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
-}
-
-async function generateSentryEyePng() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18" viewBox="0 0 32 18">
-    <path d="M16 2.2L29 9L16 15.8L3 9Z" fill="#1cff22"/>
-    <path d="M16 4.2L25 9L16 13.8L7 9Z" fill="#78ff62"/>
-    <path d="M16 6.2L21 9L16 11.8L11 9Z" fill="#06140b" opacity="0.8"/>
-  </svg>`;
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
-}
-
-async function generateMinimapWardsPng() {
-  const points = minimapWardPoints();
-  const sentryPoints = points.filter((_, index) => index % 4 === 1 || index % 7 === 0);
-  const observerPoints = points.filter((point) => !sentryPoints.includes(point));
-  const vision = observerPoints.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="38" fill="#c9ffd4" opacity="0.14"/>`).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-    <rect width="512" height="512" fill="transparent"/>
-    ${vision}
-  </svg>`;
-  const base = sharp(Buffer.from(svg)).png({ compressionLevel: 9, adaptiveFiltering: true });
-  const wardIcon = await makeDotaMinimapIcon(join(assetDir, 'ward-eye.png'), 24, 14);
-  const sentryIcon = await makeDotaMinimapIcon(join(assetDir, 'sentry-eye.png'), 24, 14);
-  const observerComposites = observerPoints.map(([x, y], index) => ({
-    input: wardIcon,
-    left: Math.max(0, Math.round(x - 12 + (index % 3) - 1)),
-    top: Math.max(0, Math.round(y - 7 + (index % 2)))
-  }));
-  const sentryComposites = sentryPoints.map(([x, y], index) => ({
-    input: sentryIcon,
-    left: Math.max(0, Math.round(x - 12 + (index % 3) - 1)),
-    top: Math.max(0, Math.round(y - 7 + (index % 2)))
-  }));
-  return base.composite([...observerComposites, ...sentryComposites]).toBuffer();
-}
-
-async function generateFakeMinimapVisionPng(style = 'realistic') {
-  const basePath = style === 'simple'
-    ? join(assetDir, 'minimap-base-simple.png')
-    : join(assetDir, 'minimap-base-realistic.png');
-  let baseBuffer;
-  if (style !== 'empty') {
-    try {
-      baseBuffer = await readFile(basePath);
-    } catch {
-      baseBuffer = await generateFallbackMinimapBasePng(style);
-      await writeFile(basePath, baseBuffer);
-    }
-  }
-
-  const baseLayer = style === 'empty' ? null : await makeTransparentMinimapBase(baseBuffer, style);
-  const wardIcon = await makeDotaMinimapIcon(join(assetDir, 'ward-eye.png'), 25, 15);
-  const sentryIcon = await makeDotaMinimapIcon(join(assetDir, 'sentry-eye.png'), 23, 14);
-  const points = minimapWardPoints();
-  const sentryPoints = points.filter((_, index) => index % 4 === 1 || index % 7 === 0);
-  const observerPoints = points.filter((point) => !sentryPoints.includes(point));
-
-  const glowSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-    <rect width="512" height="512" fill="transparent"/>
-    ${observerPoints.map(([x, y]) => `<radialGradient id="g${x}_${y}" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#d6ffe3" stop-opacity="${style === 'empty' ? '0.22' : '0.18'}"/>
-      <stop offset="45%" stop-color="#a8f5d7" stop-opacity="${style === 'empty' ? '0.11' : '0.085'}"/>
-      <stop offset="100%" stop-color="#78cfc2" stop-opacity="0"/>
-    </radialGradient><circle cx="${x}" cy="${y}" r="${style === 'empty' ? 30 : 27}" fill="url(#g${x}_${y})"/>`).join('')}
-  </svg>`;
-
-  const glows = await sharp(Buffer.from(glowSvg))
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
-  const observerComposites = observerPoints.map(([x, y], index) => ({
-    input: wardIcon,
-    left: clampInt(Math.round(x - 12 + (index % 3) - 1), 0, 487),
-    top: clampInt(Math.round(y - 7 + (index % 2)), 0, 497)
-  }));
-  const sentryComposites = sentryPoints.map(([x, y], index) => ({
-    input: sentryIcon,
-    left: clampInt(Math.round(x - 11 + (index % 3) - 1), 0, 489),
-    top: clampInt(Math.round(y - 7 + (index % 2)), 0, 498)
-  }));
-
-  return sharp({
-    create: {
-      width: 512,
-      height: 512,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 }
-    }
-  })
-    .composite([
-      ...(baseLayer ? [{ input: baseLayer, left: 0, top: 0 }] : []),
-      { input: glows, left: 0, top: 0 },
-      ...observerComposites,
-      ...sentryComposites
-    ])
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
-}
-
-function minimapWardPoints() {
-  return [
-    [42, 34], [102, 42], [172, 30], [248, 48], [328, 36], [414, 42], [474, 58],
-    [56, 92], [132, 82], [218, 104], [304, 88], [386, 96], [456, 126],
-    [40, 164], [104, 150], [186, 166], [272, 150], [350, 174], [438, 162],
-    [74, 232], [150, 218], [236, 238], [318, 222], [404, 234], [468, 252],
-    [48, 312], [126, 292], [212, 312], [294, 300], [382, 316], [454, 294],
-    [72, 378], [156, 362], [242, 382], [326, 362], [410, 386], [470, 360],
-    [48, 448], [132, 430], [222, 454], [312, 434], [402, 450], [468, 430],
-    [88, 52], [272, 36], [372, 58],
-    [82, 126], [252, 116], [420, 118],
-    [144, 190], [224, 194], [384, 198],
-    [108, 258], [278, 264], [430, 276],
-    [172, 336], [344, 338],
-    [94, 404], [270, 414], [438, 408]
-  ];
-}
-
-async function makeTransparentMinimapBase(buffer, style) {
-  const { data, info } = await sharp(buffer)
-    .resize(512, 512, { fit: 'fill', kernel: sharp.kernel.lanczos3 })
-    .modulate({
-      brightness: style === 'simple' ? 0.86 : 0.9,
-      saturation: style === 'simple' ? 0.48 : 0.72
-    })
-    .tint({ r: 150, g: 200, b: 202 })
-    .raw()
-    .ensureAlpha()
-    .toBuffer({ resolveWithObject: true });
-
-  for (let offset = 0; offset < data.length; offset += 4) {
-    const r = data[offset];
-    const g = data[offset + 1];
-    const b = data[offset + 2];
-    const brightness = (r + g + b) / 3;
-    const darkCutoff = Math.max(0, Math.min(1, (brightness - 16) / 36));
-    const alpha = Math.round((style === 'simple' ? 150 : 178) * darkCutoff);
-    data[offset] = Math.min(255, Math.round(r * 1.08 + 8));
-    data[offset + 1] = Math.min(255, Math.round(g * 1.08 + 10));
-    data[offset + 2] = Math.min(255, Math.round(b * 1.08 + 12));
-    data[offset + 3] = alpha;
-  }
-
-  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
-}
-
-async function generateFallbackMinimapBasePng(style = 'realistic') {
-  const trees = style === 'simple' ? '' : `
-    <circle cx="90" cy="118" r="9" fill="#314f45" opacity="0.62"/>
-    <circle cx="168" cy="340" r="8" fill="#385542" opacity="0.58"/>
-    <circle cx="392" cy="142" r="10" fill="#2f4d48" opacity="0.5"/>
-    <circle cx="424" cy="404" r="9" fill="#405d42" opacity="0.55"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-    <rect width="512" height="512" fill="#24343a"/>
-    <path d="M34 396 C128 350 192 316 246 254 C306 188 356 120 488 82" stroke="#6aa5aa" stroke-width="54" fill="none" opacity="0.65"/>
-    <path d="M26 418 C164 352 264 250 490 118" stroke="#b9c6bf" stroke-width="22" fill="none" opacity="0.45"/>
-    <path d="M76 112 C180 104 244 110 346 86" stroke="#b9c6bf" stroke-width="18" fill="none" opacity="0.32"/>
-    <path d="M104 470 C198 420 304 388 446 390" stroke="#b9c6bf" stroke-width="18" fill="none" opacity="0.28"/>
-    ${trees}
-  </svg>`;
-  return sharp(Buffer.from(svg)).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
-}
-
-async function makeDotaMinimapIcon(path, width, height) {
-  const { data, info } = await sharp(await readFile(path))
-    .resize({ width, height, fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
-    .raw()
-    .ensureAlpha()
-    .toBuffer({ resolveWithObject: true });
-
-  for (let offset = 0; offset < data.length; offset += 4) {
-    const alpha = data[offset + 3];
-    if (alpha < 8) {
-      data[offset] = 0;
-      data[offset + 1] = 0;
-      data[offset + 2] = 0;
-      data[offset + 3] = 0;
-      continue;
-    }
-
-    const brightness = (data[offset] + data[offset + 1] + data[offset + 2]) / 3;
-    if (brightness > 70) {
-      const strength = Math.min(1, Math.max(0.35, (brightness - 70) / 185));
-      data[offset] = Math.round(24 + 18 * strength);
-      data[offset + 1] = Math.round(205 + 50 * strength);
-      data[offset + 2] = Math.round(18 + 20 * strength);
-    } else {
-      data[offset] = 0;
-      data[offset + 1] = 13;
-      data[offset + 2] = 3;
-    }
-  }
-
-  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .png()
-    .toBuffer();
 }
 
 async function readBody(req, maxBytes = 2 * 1024 * 1024) {
@@ -1414,52 +1160,9 @@ function publicState() {
 }
 
 function publicStreamerStats() {
-  const stats = normalizeStreamerStatsState(runtime.state.streamerStats);
-  const settings = runtime.config.protection.matchIntel || {};
-  const overlayAccountId = streamerOverlayAccountId(settings, stats);
-  const configuredMmr = streamerMmrForAccount(settings, overlayAccountId);
-  const account = streamerAccountForAccount(settings, overlayAccountId);
-  const accountSession = overlayAccountId ? stats.accountSessions?.[String(overlayAccountId)] : null;
-  const accountWins = overlayAccountId ? accountSession?.wins || 0 : stats.wins;
-  const accountLosses = overlayAccountId ? accountSession?.losses || 0 : stats.losses;
-  const goalRecord = overlayAccountId ? stats.accountGoalRecords?.[String(overlayAccountId)] : null;
-  const goalWins = overlayAccountId ? goalRecord?.wins || 0 : 0;
-  const goalLosses = overlayAccountId ? goalRecord?.losses || 0 : 0;
-  const medalMmr = settings.streamerMedalSource === 'account' && stats.accountRankTier
-    ? null
-    : Math.max(0, configuredMmr);
-  const medal = selectStreamerMedal({
-    source: settings.streamerMedalSource || 'auto',
-    accountRankTier: stats.accountRankTier,
-    mmr: medalMmr
-  });
-  return {
-    ...stats,
-    streamerAccountId: overlayAccountId,
-    wins: accountWins,
-    losses: accountLosses,
-    currentMmr: configuredMmr,
-    mmrGoal: streamerMmrGoalState({
-      account: account || (!overlayAccountId ? fallbackStreamerGoalAccount(settings) : null),
-      accountId: overlayAccountId,
-      currentMmr: configuredMmr,
-      wins: goalWins,
-      losses: goalLosses,
-      winDelta: settings.streamerMmrWinDelta
-    }),
-    medal: medal ? {
-      id: medal.medal,
-      name: medal.name,
-      minMmr: medal.minMmr,
-      stars: medal.stars || 0,
-      source: settings.streamerMedalSource === 'mmr'
-        ? 'mmr'
-        : stats.accountRankTier && settings.streamerMedalSource !== 'mmr'
-          ? 'account'
-          : 'mmr'
-    } : null,
-    effectiveStreamOnline: actualStreamerStreamOnline()
-  };
+  return JSON.parse(core.public_stats(
+    encode(runtime.state.streamerStats), encode(runtime.config.protection.matchIntel), encode(actualStreamerStreamOnline())
+  ));
 }
 
 function streamerOverlayAccountId(settings, stats) {
@@ -1473,13 +1176,6 @@ function streamerAccountForAccount(settings, accountId) {
   return Array.isArray(settings.streamerAccounts) && accountId
     ? settings.streamerAccounts.find((item) => String(item?.accountId || '') === String(accountId))
     : null;
-}
-
-function fallbackStreamerGoalAccount(settings) {
-  return {
-    goalMmr: settings.streamerGoalMmr,
-    goalStartMmr: settings.streamerGoalStartMmr
-  };
 }
 
 function streamerMmrForAccount(settings, accountId) {
@@ -1586,34 +1282,6 @@ function applyMenuMmrOcrResult(mmr, accountId) {
     settings.streamerMmr = mmr;
   }
   normalizeMatchIntelConfig(settings);
-}
-
-function streamerMmrGoalState({ account, accountId, currentMmr, wins, losses, winDelta }) {
-  const targetMmr = Math.max(0, Math.trunc(Number(account?.goalMmr || 0)));
-  if (!targetMmr || !currentMmr) return null;
-  const startMmr = Math.max(0, Math.trunc(Number(account?.goalStartMmr || 0)));
-  const total = Math.max(0, Number(wins || 0) + Number(losses || 0));
-  const winRate = total > 0 ? Math.round((Number(wins || 0) / total) * 1000) / 10 : null;
-  const distance = targetMmr - startMmr;
-  const gained = currentMmr - startMmr;
-  const progress = distance > 0
-    ? Math.max(0, Math.min(100, Math.round((gained / distance) * 1000) / 10))
-    : currentMmr >= targetMmr ? 100 : 0;
-  const remainingMmr = Math.max(0, targetMmr - currentMmr);
-  const delta = Math.max(1, Math.trunc(Number(winDelta || 25)));
-  return {
-    accountId: accountId || null,
-    startMmr,
-    currentMmr,
-    targetMmr,
-    remainingMmr,
-    progress,
-    wins: Math.max(0, Math.trunc(Number(wins || 0))),
-    losses: Math.max(0, Math.trunc(Number(losses || 0))),
-    totalMatches: Math.trunc(total),
-    winRate,
-    requiredWins: remainingMmr > 0 ? Math.ceil(remainingMmr / delta) : 0
-  };
 }
 
 function sanitizeConfig(config) {
@@ -2148,6 +1816,7 @@ async function installUpdateApi(req, res) {
 }
 
 function scheduleStartupUpdateCheck() {
+  if (process.env.DOTASTREAMKIT_SKIP_UPDATE_CHECK === '1') return;
   runtime.state.update = {
     ...normalizeUpdateState(runtime.state.update),
     checking: true,
@@ -2594,6 +2263,7 @@ function applyStreamerStatsMatchResult(previous, gsi) {
 }
 
 async function refreshStreamerAccountRank() {
+  if (process.env.DOTASTREAMKIT_SKIP_RANK_LOOKUPS === '1') return;
   const settings = runtime.config.protection.matchIntel;
   if (!settings?.showStreamerStats || !settings.showStreamerRankMedal) return;
   if (!['auto', 'account'].includes(settings.streamerMedalSource || 'auto')) return;
@@ -2703,6 +2373,7 @@ function getCachedPlayerRank(accountId) {
 }
 
 async function refreshNotablePlayerRanks(players) {
+  if (process.env.DOTASTREAMKIT_SKIP_RANK_LOOKUPS === '1') return;
   if (!shouldShowNotablePlayers()) return;
   if (isMatchIntelFinished(runtime.state.gsi)) return;
   if (runtime.state.gsi.leftGameView) return;
@@ -3044,15 +2715,7 @@ function isCurrentGsiAutomationContext(gsi) {
 }
 
 function activePredictionMatchesGsi(gsi) {
-  const meta = runtime.state.activePredictionMeta;
-  if (meta && !predictionMetaMatchesGsiProfile(meta, gsi)) return false;
-  const metaContextKey = meta?.contextKey;
-  if (metaContextKey) {
-    return metaContextKey === predictionOwnershipContextKey(gsi, predictionProfileFromMeta(meta));
-  }
-  const predictionMatchId = runtime.state.activePredictionMatchId;
-  const gsiMatchId = gsi?.activeMatchId || gsi?.matchId;
-  return !predictionMatchId || !gsiMatchId || String(predictionMatchId) === String(gsiMatchId);
+  return core.prediction_matches(encode(runtime.state.activePredictionMeta), encode(runtime.state.activePredictionMatchId), encode(gsi));
 }
 
 function predictionOwnershipContextKey(gsi, profile = predictionProfileForGsi(gsi)) {
@@ -3080,31 +2743,11 @@ function matchIdCompatibleWithPredictionMeta(meta, gsi) {
 }
 
 function predictionContextMatches(expectedContextKey, gsi, profile) {
-  const currentContextKey = predictionOwnershipContextKey(gsi, profile);
-  if (expectedContextKey === currentContextKey) return true;
-  const fallbackContextKey = profile === 'spectator'
-    ? `${profile}:cycle:${Number(gsi?.spectatorCycle || 0)}`
-    : `${profile}:draft:${Number(gsi?.draftCycle || 0)}`;
-  return expectedContextKey === fallbackContextKey && currentContextKey.startsWith(`${profile}:match:`);
-}
-
-function shouldAutoCreatePredictionAfterPick(previous, gsi) {
-  if (!gsi.playerHeroPicked || !gsi.ownPickPhaseEnded) return false;
-  const state = String(gsi.gameState || '');
-  return /HERO_SELECTION|STRATEGY_TIME|TEAM_SHOWCASE|PRE_GAME|GAME_IN_PROGRESS/i.test(state);
+  return core.prediction_context_compatible(encode(gsi), profile, expectedContextKey || '');
 }
 
 function shouldAutoCreatePrediction(previous, gsi, profile) {
-  if (gsi.heroDemoMode) return false;
-  if (profile === 'spectator') return shouldAutoCreateSpectatorPrediction(gsi);
-  return shouldAutoCreatePredictionAfterPick(previous, gsi);
-}
-
-function shouldAutoCreateSpectatorPrediction(gsi) {
-  if (!isSpectatingGsi(gsi) || gsi.leftGameView) return false;
-  const state = String(gsi.gameState || '');
-  if (!/PRE_GAME|GAME_IN_PROGRESS/i.test(state)) return false;
-  return Boolean(gsi.activeMatchId || gsi.matchId || Number.isFinite(optionalGsiNumber(gsi.clockTime)));
+  return core.prediction_eligible(encode(gsi), profile);
 }
 
 function shouldRetryAutoPrediction(gsi, profile = predictionProfileForGsi(gsi)) {
@@ -3142,10 +2785,7 @@ function markAutoPredictionCreated(gsi, profile = predictionProfileForGsi(gsi)) 
 }
 
 function autoPredictionKey(gsi, profile = predictionProfileForGsi(gsi)) {
-  const matchId = gsi.activeMatchId || gsi.matchId;
-  if (matchId) return `${profile}:match:${matchId}`;
-  if (profile === 'spectator') return `${profile}:cycle:${Number(gsi.spectatorCycle || 0)}`;
-  return `${profile}:draft:${Number(gsi.draftCycle || 0)}`;
+  return core.prediction_ownership(encode(gsi), profile);
 }
 
 function migrateAutoPredictionContextKey(gsi) {
@@ -3318,75 +2958,11 @@ async function maybeCancelPredictionForGsiTimeout() {
 }
 
 function inferPredictionCancelCandidate(previous, gsi) {
-  const active = runtime.state.activePrediction;
-  if (!active) return null;
-
+  if (!runtime.state.activePrediction) return null;
   const meta = runtime.state.activePredictionMeta;
-  const profile = predictionProfileFromMeta(meta);
-  const settings = predictionSettingsForProfile(profile);
-  const state = String(gsi.gameState || '');
-  const currentMatchId = gsi.activeMatchId || gsi.matchId || null;
-  const predictionMatchId = runtime.state.activePredictionMatchId;
-  const predictionContextKey = meta?.contextKey;
-  if (meta && !predictionMetaMatchesGsiProfile(meta, gsi)) {
-    return {
-      reason: `prediction profile changed before it was closed (${profile} -> ${predictionProfileForGsi(gsi)})`,
-      delaySeconds: 0,
-      protectContested: true,
-      matchId: predictionMatchId
-    };
-  }
-  const currentContextKey = predictionOwnershipContextKey(gsi, profile);
-  if (predictionContextKey && predictionContextKey !== currentContextKey) {
-    return {
-      reason: `new game context started before prediction was closed (${predictionContextKey} -> ${currentContextKey})`,
-      delaySeconds: 0,
-      protectContested: true,
-      matchId: predictionMatchId
-    };
-  }
-  if (predictionMatchId && currentMatchId && predictionMatchId !== currentMatchId) {
-    return {
-      reason: `new match started before prediction was closed (${predictionMatchId} -> ${currentMatchId})`,
-      delaySeconds: 0,
-      protectContested: true,
-      matchId: predictionMatchId
-    };
-  }
-
-  if (isLeftActiveGameViewCancelSignal(previous, gsi)) {
-    return {
-      kind: 'left_game_view',
-      reason: 'streamer left the active game view before prediction was resolved',
-      delaySeconds: leftGameViewPredictionCancelDelaySeconds,
-      matchId: predictionMatchId || currentMatchId
-    };
-  }
-
-  if (/DISCONNECT/i.test(state)) {
-    return {
-      reason: 'Dota reported disconnect during an active match',
-      delaySeconds: settings.autoCancelDisconnectSeconds,
-      protectContested: true,
-      matchId: predictionMatchId || currentMatchId
-    };
-  }
-
-  if (/POST_GAME/i.test(state) && !gsi.winTeam && wasShortOrUnscoredGame(previous, gsi)) {
-    return {
-      reason: 'post-game reached without a winner for a short/unscored match',
-      delaySeconds: 60,
-      matchId: predictionMatchId || currentMatchId
-    };
-  }
-
-  return null;
-}
-
-function wasShortOrUnscoredGame(previous, gsi) {
-  const times = [previous.clockTime, gsi.clockTime].filter((value) => Number.isFinite(Number(value))).map(Number);
-  if (!times.length) return true;
-  return Math.max(...times) < 300;
+  const settings = predictionSettingsForProfile(predictionProfileFromMeta(meta));
+  return JSON.parse(core.prediction_cancel_candidate(encode(meta), encode(runtime.state.activePredictionMatchId),
+    encode(settings), encode(previous), encode(gsi)));
 }
 
 async function applyPredictionCancelCandidate(candidate) {
@@ -3577,103 +3153,20 @@ function normalizePlayerTeam(player) {
   return 'radiant';
 }
 
-function normalizeDeploymentConfig(config) {
-  if (!['local', 'server'].includes(config.mode)) config.mode = 'local';
-  config.publicBaseUrl = normalizeBaseUrl(config.publicBaseUrl);
-}
-
-function normalizeUiConfig(config) {
-  if (!['auto', 'ru', 'en'].includes(config.language)) config.language = 'auto';
-  if (!['', 'ru', 'en'].includes(config.predictionTemplateLanguage)) config.predictionTemplateLanguage = '';
-}
-
-function normalizeUpdateConfig(config) {
-  config.autoCheck = true;
-  if (config.autoInstallDefaultVersion !== 2) {
-    config.autoInstall = true;
-    config.autoInstallDefaultVersion = 2;
+function normalizeSection(name, config, defaults = {}) {
+  const normalized = JSON.parse(core.config_section(name, encode(config), encode(defaults), process.platform === 'win32', Date.now()));
+  for (const key of Object.keys(config)) if (!Object.hasOwn(normalized, key)) delete config[key];
+  for (const [key, value] of Object.entries(normalized)) {
+    if (key !== '__proto__' && key !== 'constructor' && key !== 'prototype') config[key] = value;
   }
-  config.autoInstall = config.autoInstall !== false;
-  if (process.platform !== 'win32') config.autoInstall = false;
 }
 
+function normalizeDeploymentConfig(config) { normalizeSection('deployment', config); }
+function normalizeUiConfig(config) { normalizeSection('ui', config); }
+function normalizeUpdateConfig(config) { normalizeSection('updates', config); }
+function normalizeTwitchConfig(config) { normalizeSection('twitch', config); }
 function normalizeMatchIntelConfig(config, options = {}) {
-  config.enabled = config.enabled !== false;
-  config.showPlayerRanks = config.showPlayerRanks !== false;
-  config.showPlayerFlags = config.showPlayerFlags === true;
-  if (options.spectatorLabel) {
-    config.showSpectatorGameLabel = config.showSpectatorGameLabel !== false;
-    config.spectatorGameLabelTemplate = predictionTextOrDefault(config.spectatorGameLabelTemplate, 'Spectating game: {game_id}', 120);
-  } else {
-    delete config.showSpectatorGameLabel;
-    delete config.spectatorGameLabelTemplate;
-  }
-  const legacyAegisRoshan = config.showAegisRoshan;
-  config.showAegisTimer = config.showAegisTimer !== false && legacyAegisRoshan !== false;
-  config.showRoshanTimer = config.showRoshanTimer !== false && legacyAegisRoshan !== false;
-  delete config.showAegisRoshan;
-  if (!['minutes', 'full_game', 'pre_game_only'].includes(config.rankDisplayMode)) config.rankDisplayMode = 'minutes';
-  config.rankDisplayMinutes = clampInt(config.rankDisplayMinutes, 1, 30);
-  const migrateMmrGoalSplitPositions = config.streamerMmrGoalSplitPositionsMigrated !== true;
-  config.overlayPositions = normalizeOverlayPositions(config.overlayPositions, { migrateMmrGoalSplitPositions });
-  config.streamerMmrGoalSplitPositionsMigrated = true;
-  config.customPlayers = normalizeCustomNotablePlayers(config.customPlayers);
-  normalizeStreamerStatsConfig(config);
-}
-
-function normalizeOverlayPositions(value, options = {}) {
-  const source = value && typeof value === 'object' ? value : {};
-  const legacyMmrGoal = normalizeOverlayOffset(source.streamerMmrGoal);
-  const menuMmrGoal = normalizeOverlayOffset(source.streamerMmrGoalMenu);
-  const gameMmrGoal = normalizeOverlayOffset(source.streamerMmrGoalGame);
-  const shouldMigrateMmrGoal = options.migrateMmrGoalSplitPositions === true
-    && (legacyMmrGoal.x !== 0 || legacyMmrGoal.y !== 0);
-  return {
-    streamerStatsMenu: normalizeOverlayOffset(source.streamerStatsMenu),
-    streamerStatsGame: normalizeOverlayOffset(source.streamerStatsGame),
-    streamerMmrGoalMenu: shouldMigrateMmrGoal && menuMmrGoal.x === 0 && menuMmrGoal.y === 0 ? legacyMmrGoal : menuMmrGoal,
-    streamerMmrGoalGame: shouldMigrateMmrGoal && gameMmrGoal.x === 0 && gameMmrGoal.y === 0 ? legacyMmrGoal : gameMmrGoal,
-    streamerMmrGoal: legacyMmrGoal,
-    roshanTimer: normalizeOverlayOffset(source.roshanTimer),
-    predictionOverlay: normalizeOverlayOffset(source.predictionOverlay)
-  };
-}
-
-function normalizeOverlayOffset(value) {
-  const source = value && typeof value === 'object' ? value : {};
-  return {
-    x: clampInt(source.x, -1920, 1920),
-    y: clampInt(source.y, -1080, 1080)
-  };
-}
-
-function normalizeCustomNotablePlayers(value) {
-  const rows = Array.isArray(value) ? value : [];
-  const byAccountId = new Map();
-  for (const row of rows) {
-    if (!row || typeof row !== 'object') continue;
-    const accountId = normalizeAccountId(row.accountId ?? row.dotaId ?? row.id);
-    if (!accountId) continue;
-    byAccountId.set(String(accountId), {
-      accountId,
-      name: String(row.name || row.nickname || '').trim().slice(0, 40),
-      countryCode: normalizeCountryCode(row.countryCode)
-    });
-  }
-  return [...byAccountId.values()].slice(0, 50);
-}
-
-function normalizeTwitchConfig(config) {
-  if (!['personal', 'separate'].includes(config.channelMode)) config.channelMode = 'personal';
-  config.targetChannelLogin = String(config.targetChannelLogin || '').trim().replace(/^@/, '').toLowerCase();
-  config.targetBroadcasterId = String(config.targetBroadcasterId || '').trim();
-  config.targetBroadcasterLogin = String(config.targetBroadcasterLogin || '').trim().replace(/^@/, '').toLowerCase();
-}
-
-function normalizeBaseUrl(value) {
-  const raw = String(value || '').trim().replace(/\/+$/, '');
-  if (!raw) return '';
-  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  normalizeSection(options.spectatorLabel ? 'spectatorMatchIntel' : 'matchIntel', config);
 }
 
 function effectiveBaseUrl() {
@@ -3709,88 +3202,7 @@ function resetTwitchStreamStatus() {
 }
 
 function normalizePredictionSettings(settings, defaults = defaultConfig.predictions) {
-  if (!['selected', 'random'].includes(settings.selectionMode)) settings.selectionMode = 'selected';
-  settings.autoCreate = settings.autoCreate === true;
-  settings.forceStreamOnline = settings.forceStreamOnline === true;
-  settings.autoResolve = settings.autoResolve === true;
-  settings.cancelUncontestedPrediction = settings.cancelUncontestedPrediction === true;
-  settings.autoCancelInvalidGame = settings.autoCancelInvalidGame !== false;
-  settings.windowSeconds = normalizePredictionInt(settings.windowSeconds, 30, 1800, defaults.windowSeconds);
-  settings.autoLockAtGameSeconds = normalizePredictionInt(settings.autoLockAtGameSeconds, 0, 3600, defaults.autoLockAtGameSeconds);
-  settings.autoCancelDisconnectSeconds = normalizePredictionInt(settings.autoCancelDisconnectSeconds, 300, 1800, defaults.autoCancelDisconnectSeconds);
-  settings.titleTemplate = predictionTextOrDefault(settings.titleTemplate, defaults.titleTemplate, 120);
-  settings.winTitle = predictionTextOrDefault(settings.winTitle, defaults.winTitle, 25);
-  settings.loseTitle = predictionTextOrDefault(settings.loseTitle, defaults.loseTitle, 25);
-  settings.types = merge(structuredClone(defaults.types), settings.types || {});
-  delete settings.types.custom_condition;
-  for (const type of Object.keys(settings.types)) {
-    if (!defaults.types[type]) delete settings.types[type];
-  }
-  settings.customTemplates = normalizeCustomPredictionTemplates(settings.customTemplates);
-  const availableTypes = allPredictionTypes(settings);
-  if (!availableTypes[settings.selectedType]) settings.selectedType = Object.keys(availableTypes)[0] || 'win_loss';
-  for (const [type, config] of Object.entries(settings.types)) {
-    config.enabled = config.enabled !== false;
-    config.weight = clampInt(config.weight, 1, 100);
-    if (['streamer_kills', 'streamer_deaths', 'streamer_assists', 'last_hits_by_minute', 'total_kills_by_minute', 'radiant_kills_by_minute', 'dire_kills_by_minute'].includes(type)) {
-      config.min = clampInt(config.min, 0, 999);
-      config.max = clampInt(config.max, config.min, 999);
-    }
-    if (['no_death_until', 'last_hits_by_minute', 'game_duration_at_least', 'total_kills_by_minute', 'radiant_kills_by_minute', 'dire_kills_by_minute'].includes(type)) {
-      config.minMinute = clampInt(config.minMinute, 1, 180);
-      config.maxMinute = clampInt(config.maxMinute, config.minMinute, 180);
-    }
-    const typeDefaults = defaults.types[type] || {};
-    config.titleTemplate = predictionTextOrDefault(config.titleTemplate, typeDefaults.titleTemplate || '', 120);
-    config.yesTitle = predictionTextOrDefault(config.yesTitle, typeDefaults.yesTitle || 'Да', 25);
-    config.noTitle = predictionTextOrDefault(config.noTitle, typeDefaults.noTitle || 'Нет', 25);
-  }
-}
-
-function normalizePredictionInt(value, min, max, fallback) {
-  return Number.isFinite(Number(value)) ? clampInt(value, min, max) : clampInt(fallback, min, max);
-}
-
-function predictionTextOrDefault(value, fallback, maxLength) {
-  const text = String(value || '');
-  if (!text.trim() || looksLikeCorruptedText(text)) return String(fallback || '').slice(0, maxLength);
-  return text.slice(0, maxLength);
-}
-
-function looksLikeCorruptedText(value) {
-  return /\?{2,}/.test(String(value || ''));
-}
-
-function normalizeCustomPredictionTemplates(templates) {
-  if (!Array.isArray(templates)) return [];
-  return templates.slice(0, 30).map((template, index) => {
-    const id = normalizeCustomPredictionId(template.id) || `custom_${Date.now().toString(36)}_${index}`;
-    const condition = customPredictionConditions.includes(template.condition) ? template.condition : 'game_duration_at_least';
-    const metric = customPredictionMetrics.includes(template.metric) ? template.metric : 'clock_minutes';
-    const min = clampInt(template.min, 0, 999);
-    const minMinute = clampInt(template.minMinute, 1, 180);
-    return {
-      id,
-      label: String(template.label || template.titleTemplate || 'Custom prediction').slice(0, 60),
-      enabled: template.enabled !== false,
-      weight: clampInt(template.weight, 1, 100),
-      min,
-      max: clampInt(template.max, min, 999),
-      minMinute,
-      maxMinute: clampInt(template.maxMinute, minMinute, 180),
-      condition,
-      metric,
-      titleTemplate: predictionTextOrDefault(template.titleTemplate, 'Custom prediction?', 120),
-      yesTitle: predictionTextOrDefault(template.yesTitle, 'Да', 25),
-      noTitle: predictionTextOrDefault(template.noTitle, 'Нет', 25)
-    };
-  });
-}
-
-function normalizeCustomPredictionId(value) {
-  const id = String(value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/^_+|_+$/g, '');
-  if (!id || id === 'custom_condition') return '';
-  return id.startsWith('custom_') ? id.slice(0, 48) : `custom_${id}`.slice(0, 48);
+  normalizeSection('predictions', settings, defaults);
 }
 
 function clampInt(value, min, max) {
@@ -4384,165 +3796,9 @@ async function createPredictionFromSettingsUnlocked(overrides = {}, options = {}
 }
 
 function buildPredictionDraft(overrides = {}, settings = runtime.config.predictions, profile = 'own') {
-  if (overrides.title) {
-    const yesTitle = String(overrides.winTitle || settings.winTitle || 'Да').slice(0, 25);
-    const noTitle = String(overrides.loseTitle || settings.loseTitle || 'Нет').slice(0, 25);
-    return {
-      title: String(overrides.title).slice(0, 45),
-      yesTitle,
-      noTitle,
-      meta: {
-        type: 'manual',
-        profile,
-        variables: predictionVariables(),
-        outcomes: { yesTitle, noTitle }
-      }
-    };
-  }
-
-  const type = choosePredictionType(settings);
-  const allTypes = allPredictionTypes(settings);
-  const typeConfig = allTypes[type] || allTypes[Object.keys(allTypes)[0]] || defaultConfig.predictions.types.win_loss;
-  const target = randomRange(typeConfig.min, typeConfig.max);
-  const minute = randomRange(typeConfig.minMinute, typeConfig.maxMinute);
-  const variables = predictionVariables({ target, minute, type });
-  const yesTitle = renderTemplate(typeConfig.yesTitle || 'Да', variables).slice(0, 25);
-  const noTitle = renderTemplate(typeConfig.noTitle || 'Нет', variables).slice(0, 25);
-  const title = renderTemplate(typeConfig.titleTemplate || settings.titleTemplate, variables).slice(0, 45);
-  return {
-    title,
-    yesTitle,
-    noTitle,
-    meta: {
-      type: typeConfig.baseType || type,
-      profile,
-      typeId: type,
-      typeLabel: typeConfig.label || null,
-      condition: typeConfig.condition || null,
-      metric: typeConfig.metric || null,
-      target,
-      minute,
-      deadlineSeconds: minute ? minute * 60 : null,
-      variables,
-      outcomes: { yesTitle, noTitle }
-    }
-  };
-}
-
-function choosePredictionType(settings) {
-  const types = allPredictionTypes(settings);
-  if (settings.selectionMode === 'selected' && types[settings.selectedType]?.enabled !== false) return settings.selectedType;
-  const enabled = Object.entries(types).filter(([, config]) => config?.enabled !== false);
-  if (!enabled.length) return Object.keys(types)[0] || 'win_loss';
-  const total = enabled.reduce((sum, [, config]) => sum + Math.max(1, Number(config.weight) || 1), 0);
-  let roll = Math.random() * total;
-  for (const [type, config] of enabled) {
-    roll -= Math.max(1, Number(config.weight) || 1);
-    if (roll <= 0) return type;
-  }
-  return enabled[0][0];
-}
-
-function allPredictionTypes(settings) {
-  const types = { ...(settings.types || {}) };
-  for (const template of settings.customTemplates || []) {
-    types[template.id] = {
-      ...template,
-      baseType: 'custom_condition',
-      label: template.label || template.titleTemplate || template.id
-    };
-  }
-  return types;
-}
-
-function predictionVariables(extra = {}) {
-  const gsi = runtime.state.gsi;
-  const players = runtime.state.matchIntel?.players || [];
-  const radiantPlayers = players.filter((player) => player.team === 'radiant').sort((left, right) => Number(left.slot) - Number(right.slot));
-  const direPlayers = players.filter((player) => player.team === 'dire').sort((left, right) => Number(left.slot) - Number(right.slot));
-  const radiantHeroes = teamHeroList(radiantPlayers);
-  const direHeroes = teamHeroList(direPlayers);
-  const hero = formatHeroName(gsi.heroName || gsi.heroId || 'hero');
-  const variables = {
-    hero,
-    hero_raw: gsi.heroName || '',
-    hero_id: gsi.heroId || '',
-    match_id: gsi.activeMatchId || gsi.matchId || '',
-    radiant_team: gsi.radiantTeamName || 'Radiant',
-    dire_team: gsi.direTeamName || 'Dire',
-    winning_team: gsi.winTeam === 'radiant'
-      ? (gsi.radiantTeamName || 'Radiant')
-      : gsi.winTeam === 'dire'
-        ? (gsi.direTeamName || 'Dire')
-        : '',
-    radiant_heroes: radiantHeroes || 'Radiant heroes',
-    dire_heroes: direHeroes || 'Dire heroes',
-    target: extra.target ?? '',
-    minute: extra.minute ?? '',
-    clock_minutes: Math.max(0, Math.floor(Number(gsi.clockTime || 0) / 60)),
-    kills: gsi.kills ?? 0,
-    deaths: gsi.deaths ?? 0,
-    assists: gsi.assists ?? 0,
-    last_hits: gsi.lastHits ?? 0,
-    denies: gsi.denies ?? 0,
-    level: gsi.level ?? 0,
-    team_kills: gsi.teamKills ?? 0,
-    team_deaths: gsi.teamDeaths ?? 0,
-    team_assists: gsi.teamAssists ?? 0,
-    enemy_kills: gsi.enemyKills ?? 0,
-    enemy_deaths: gsi.enemyDeaths ?? 0,
-    enemy_assists: gsi.enemyAssists ?? 0,
-    radiant_kills: gsi.radiantKills ?? 0,
-    radiant_deaths: gsi.radiantDeaths ?? 0,
-    radiant_assists: gsi.radiantAssists ?? 0,
-    dire_kills: gsi.direKills ?? 0,
-    dire_deaths: gsi.direDeaths ?? 0,
-    dire_assists: gsi.direAssists ?? 0,
-    total_kills: gsi.totalKills ?? 0,
-    total_deaths: gsi.totalDeaths ?? 0,
-    total_assists: gsi.totalAssists ?? 0,
-    team: gsi.playerTeam || '',
-    type: extra.type || ''
-  };
-  addTeamSlotVariables(variables, 'radiant', radiantPlayers);
-  addTeamSlotVariables(variables, 'dire', direPlayers);
-  return variables;
-}
-
-function teamHeroList(players) {
-  return players
-    .map((player) => player?.hero ? formatHeroName(player.hero) : '')
-    .filter(Boolean)
-    .join(', ');
-}
-
-function addTeamSlotVariables(variables, team, players) {
-  for (let index = 0; index < 5; index += 1) {
-    const player = players[index] || null;
-    const number = index + 1;
-    variables[`${team}_hero_${number}`] = player?.hero ? formatHeroName(player.hero) : '';
-    variables[`${team}_player_${number}`] = player?.name || '';
-    variables[`${team}_account_${number}`] = player?.accountId || '';
-  }
-}
-
-function renderTemplate(template, variables) {
-  return String(template || '').replace(/\{([a-zA-Z0-9_]+)\}/g, (_, key) => variables[key] ?? '');
-}
-
-function formatHeroName(value) {
-  return core.hero_name(String(value || ''));
-}
-
-function randomRange(min, max) {
-  const low = Number(min);
-  const high = Number(max);
-  if (!Number.isFinite(low) && !Number.isFinite(high)) return null;
-  const from = Number.isFinite(low) ? low : high;
-  const to = Number.isFinite(high) ? high : from;
-  const minValue = Math.min(from, to);
-  const maxValue = Math.max(from, to);
-  return Math.floor(minValue + Math.random() * (maxValue - minValue + 1));
+  const input = { overrides, settings, profile, gsi: runtime.state.gsi,
+    players: runtime.state.matchIntel?.players || [], fallback: defaultConfig.predictions.types.win_loss };
+  return JSON.parse(core.prediction_template(encode(input), Math.random));
 }
 
 async function getPredictions(res) {

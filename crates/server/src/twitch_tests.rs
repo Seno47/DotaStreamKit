@@ -1,0 +1,288 @@
+//! End-to-end OAuth and prediction tests use a loopback Helix fixture and disposable credentials.
+use super::*;
+use axum::{
+    Form,
+    extract::{Query, State},
+    routing::patch,
+};
+use reqwest::{Client, Method};
+use serde_json::{Value, json};
+use std::{
+    collections::HashMap,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+#[derive(Clone, Default)]
+struct Fixture {
+    item: Arc<Mutex<Value>>,
+    creates: Arc<AtomicUsize>,
+    renewals: Arc<AtomicUsize>,
+}
+async fn exchange(State(f): State<Fixture>, Form(p): Form<HashMap<String, String>>) -> Json<Value> {
+    assert_eq!(p["client_id"], "fixture-client");
+    assert_eq!(p["client_secret"], "test-private");
+    if p["grant_type"] == "refresh_token" {
+        assert_eq!(p["refresh_token"], "mock-refresh");
+        f.renewals.fetch_add(1, Ordering::SeqCst);
+    } else {
+        assert_eq!(p["code"], "fixture-code");
+    }
+    Json(
+        json!({"access_token":"mock-access","refresh_token":"mock-refresh","expires_in":3600,"scope":["channel:manage:predictions","user:write:chat"]}),
+    )
+}
+async fn list(State(f): State<Fixture>, Query(q): Query<HashMap<String, String>>) -> Json<Value> {
+    assert_eq!(q["broadcaster_id"], "42");
+    let item = f.item.lock().await;
+    Json(json!({"data":if item.is_null(){vec![]}else{vec![item.clone()]}}))
+}
+async fn create(State(f): State<Fixture>, Json(v): Json<Value>) -> Json<Value> {
+    f.creates.fetch_add(1, Ordering::SeqCst);
+    assert_eq!(v["broadcaster_id"], "42");
+    let mut outcomes = v["outcomes"].clone();
+    for (i, outcome) in outcomes.as_array_mut().unwrap().iter_mut().enumerate() {
+        outcome["id"] = json!(format!("answer-{i}"));
+        outcome["channel_points"] = json!(10);
+    }
+    let item = json!({"id":"predict-1","title":v["title"],"outcomes":outcomes,"prediction_window":v["prediction_window"],"status":"ACTIVE","created_at":now()});
+    *f.item.lock().await = item.clone();
+    Json(json!({"data":[item]}))
+}
+async fn finish(State(f): State<Fixture>, Query(q): Query<HashMap<String, String>>) -> Json<Value> {
+    assert_eq!(q["id"], "predict-1");
+    let mut item = f.item.lock().await;
+    item["status"] = json!(q["status"]);
+    if q["status"] == "RESOLVED" {
+        assert_eq!(q["winning_outcome_id"], "answer-0");
+    }
+    Json(json!({"data":[item.clone()]}))
+}
+async fn server(routes: Router) -> (String, tokio::task::JoinHandle<()>) {
+    let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base = format!("http://{}", l.local_addr().unwrap());
+    let task = tokio::spawn(async move { axum::serve(l, routes).await.unwrap() });
+    (base, task)
+}
+#[tokio::test]
+async fn sign_in_refresh_chat_prediction_and_logout() {
+    let f = Fixture::default();
+    let svc=Router::new().route("/oauth2/token",post(exchange))
+        .route("/oauth2/validate",get(|headers:axum::http::HeaderMap|async move{
+            assert_eq!(headers["authorization"],"OAuth mock-access");
+            Json(json!({"client_id":"fixture-client","user_id":"42","login":"caster","expires_in":3600,"scopes":twitch_auth::SCOPES}))
+        }))
+        .route("/helix/predictions",get(list).post(create).merge(patch(finish)))
+        .route("/helix/chat/messages",post(|Json(v):Json<Value>|async move{
+            assert_eq!(v,json!({"message":"fixture ping","sender_id":"42","broadcaster_id":"42"}));Json(json!({"data":[{"is_sent":true}]}))
+        }))
+        .route("/helix/streams",get(||async{Json(json!({"data":[{"type":"live","user_id":"42","id":"stream1","title":"Fixture","game_name":"Dota 2"}]}))}))
+        .with_state(f.clone());
+    let (fake, upstream) = server(svc).await;
+    let dir = tempfile::tempdir().unwrap();
+    let mut m = Model::load(dir.path(), 37273, "").unwrap();
+    m.config["twitch"]["clientId"] = json!("fixture-client");
+    m.config["twitch"]["clientSecret"] = json!("test-private");
+    let (events, _) = watch::channel(Arc::from(m.snapshot().to_string()));
+    let app = App {
+        port: 37273,
+        assets: Arc::new(Mutex::new(())),
+        rank_work: Arc::new(tokio::sync::Notify::new()),
+        prediction_work: Arc::new(tokio::sync::Notify::new()),
+        public: dir.path().into(),
+        model: Arc::new(Mutex::new(m)),
+        events,
+        updates: Arc::new(updates::Updates::new().unwrap()),
+        auth: Arc::new(twitch_auth::Auth::new(
+            twitch_http::Twitch::at(&format!("{fake}/oauth2"), &format!("{fake}/helix")).unwrap(),
+        )),
+    };
+    let routes = Router::new()
+        .route("/auth", get(twitch_auth::start))
+        .route("/callback", get(twitch_auth::callback))
+        .route("/chat", post(twitch_routes::chat))
+        .route(
+            "/predictions",
+            get(twitch_routes::predictions).post(twitch_predictions::create),
+        )
+        .route("/predictions/{id}/{action}", post(twitch_predictions::end))
+        .route("/logout", post(twitch_auth::logout))
+        .with_state(app.clone());
+    let (base, host) = server(routes).await;
+    let client = Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    let call = |method: Method, path: &str| client.request(method, format!("{base}{path}"));
+    assert_eq!(
+        call(Method::GET, "/callback?state=missing&code=fixture-code")
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        400
+    );
+    let start = call(Method::GET, "/auth?force=1").send().await.unwrap();
+    let link = Url::parse(start.headers()["location"].to_str().unwrap()).unwrap();
+    let params: HashMap<_, _> = link.query_pairs().into_owned().collect();
+    assert_eq!(params["force_verify"], "true");
+    assert_eq!(params["scope"], twitch_auth::SCOPES.join(" "));
+    let cb = format!("/callback?state={}&code=fixture-code", params["state"]);
+    assert!(
+        call(Method::GET, &cb)
+            .send()
+            .await
+            .unwrap()
+            .status()
+            .is_redirection()
+    );
+    assert_eq!(call(Method::GET, &cb).send().await.unwrap().status(), 400);
+    assert_eq!(
+        app.model.lock().await.state["twitch"]["authenticated"],
+        true
+    );
+    assert!(
+        !app.model
+            .lock()
+            .await
+            .snapshot()
+            .to_string()
+            .contains("mock-access")
+    );
+    app.model.lock().await.token["expiresAt"] = json!("2000-01-01T00:00:00Z");
+    assert_eq!(
+        call(Method::POST, "/chat")
+            .json(&json!({"message":"fixture ping"}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    assert_eq!(f.renewals.load(Ordering::SeqCst), 1);
+    twitch_routes::refresh_stream(&app).await.unwrap();
+    assert_eq!(app.model.lock().await.state["twitch"]["isLive"], true);
+    let body = json!({"title":"Fixture?","winTitle":"Yes","loseTitle":"No"});
+    let v = call(Method::POST, "/predictions")
+        .json(&body)
+        .send()
+        .await
+        .unwrap()
+        .json::<Value>()
+        .await
+        .unwrap();
+    assert_eq!(v["status"], "ACTIVE", "{v}");
+    assert_eq!(v["outcomes"][0]["kind"], "yes");
+    assert_eq!(
+        call(Method::POST, "/predictions")
+            .json(&body)
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        409
+    );
+    assert_eq!(f.creates.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        call(Method::POST, "/logout")
+            .json(&json!({}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        409
+    );
+    assert_eq!(
+        call(Method::POST, "/predictions/predict-1/lock")
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    assert_eq!(
+        app.model.lock().await.state["activePrediction"]["status"],
+        "LOCKED"
+    );
+    assert_eq!(
+        call(Method::POST, "/predictions/predict-1/resolve")
+            .json(&json!({"winningOutcomeId":"answer-0"}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    assert!(app.model.lock().await.state["activePrediction"].is_null());
+    let mut attempts = HashMap::new();
+    app.change(|m|{
+        let cfg=&mut m.config["predictions"];
+        cfg["autoCreate"]=json!(true);cfg["forceStreamOnline"]=json!(true);cfg["autoResolve"]=json!(true);cfg["autoLockAtGameSeconds"]=json!(45);
+        cfg["cancelUncontestedPrediction"]=json!(true);cfg["selectedType"]=json!("win_loss");cfg["selectionMode"]=json!("selected");
+        m.state["gsi"]=json!({"connected":true,"gameState":"PRE_GAME","playerActivity":"playing","playerHeroPicked":true,"ownPickPhaseEnded":true,"playerTeam":"radiant","activeMatchId":"123","clockTime":0});
+        Ok(())
+    }).await.unwrap();
+    prediction_worker::tick(&app, &mut attempts).await.unwrap();
+    assert_eq!(f.creates.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        app.model.lock().await.state["activePredictionMeta"]["creationMode"],
+        "automatic"
+    );
+    app.change(|m| {
+        m.state["gsi"]["clockTime"] = json!(50);
+        Ok(())
+    })
+    .await
+    .unwrap();
+    prediction_worker::tick(&app, &mut attempts).await.unwrap();
+    assert_eq!(
+        app.model.lock().await.state["activePrediction"]["status"],
+        "LOCKED"
+    );
+    app.change(|m| {
+        let before = m.state["gsi"].clone();
+        m.state["gsi"]["gameState"] = json!("POST_GAME");
+        m.state["gsi"]["winTeam"] = json!("radiant");
+        prediction_worker::observe(m, &before);
+        Ok(())
+    })
+    .await
+    .unwrap();
+    prediction_worker::tick(&app, &mut attempts).await.unwrap();
+    assert_eq!(f.item.lock().await["status"], "RESOLVED");
+    assert!(app.model.lock().await.state["activePrediction"].is_null());
+    *f.item.lock().await = json!({"id":"external","status":"ACTIVE"});
+    app.change(|m|{
+        let cfg=&mut m.config["spectatorPredictions"];cfg["autoCreate"]=json!(true);cfg["forceStreamOnline"]=json!(true);
+        m.state["gsi"]=json!({"gameState":"GAME_IN_PROGRESS","playerActivity":"spectating","activeMatchId":"456","connected":true,"clockTime":100});
+        Ok(())
+    }).await.unwrap();
+    prediction_worker::tick(&app, &mut attempts).await.unwrap();
+    assert_eq!(f.creates.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        app.model.lock().await.state["autoPredictionSuppressedKey"],
+        "spectator:match:456"
+    );
+    assert_eq!(f.item.lock().await["id"], "external");
+    assert_eq!(
+        call(Method::POST, "/logout")
+            .json(&json!({}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    for f in [
+        "state.json",
+        "state.json.bak",
+        "twitch-token.json",
+        "twitch-token.json.bak",
+    ] {
+        assert!(
+            !std::fs::read_to_string(dir.path().join(f))
+                .unwrap()
+                .contains("mock-access")
+        );
+    }
+    host.abort();
+    upstream.abort();
+}
