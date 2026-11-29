@@ -195,6 +195,16 @@ DotaStreamKit нужен Twitch app, чтобы получить `Client ID` и 
 - `Личный Twitch аккаунт` - прогнозы создаются на канале аккаунта, через который ты авторизовался.
 - `Канал стримера по нику` - канал выбирается по нику, после чего Twitch OAuth нужно пройти, войдя именно в этот broadcaster-аккаунт. Программа сохраняет broadcaster ID, поэтому смена ника стримера не должна ломать привязку. Отдельный модераторский OAuth можно использовать только для поддерживаемых действий чата, но не для Predictions.
 
+### Режим без спойлеров и лучшие моменты
+
+Во вкладке **Twitch** включите **Режим без спойлеров** и укажите задержку эфира (1–1800 секунд, по умолчанию 120). DotaStreamKit закрывает приём баллов, а результат прогноза и отправленные через приложение сообщения в чат публикует после задержки. Таймер результата сохраняется при перезапуске. Незасчитанные матчи по-прежнему можно отменить сразу. Оверлей OBS и локальная панель показывают текущую игру.
+
+Там же включите **Автоматически отмечать лучшие моменты**. Во вкладке **Журнал** появятся игровой таймер, номер матча и местное время. Два личных убийства с интервалом до 18 игровых секунд дают одну метку. Следующие убийства в той же серии обновляют её. GSI-событие смерти Рошана даёт отдельную метку и при просмотре матча. Приложение хранит последние 100 меток.
+
+Чтобы получить метки и на шкале записи Twitch, включите **Отправлять метки в Twitch Highlighter**, переподключите Twitch и включите сохранение прошедших трансляций. При подтверждении Twitch в журнале появится позиция в VOD. [Требования Twitch](https://dev.twitch.tv/docs/api/markers/)
+
+Если в самом OBS настроена задержка трансляции, укажите её в поле под переключателем Twitch Highlighter, чтобы метка совпала с моментом в записи. При обычной трансляции оставьте 0. Сообщение чата, поставленное в очередь в прямом эфире, привязано к этому эфиру и пропускается, если просрочено более чем на пять минут.
+
 ### Настройка Dota GSI
 
 GSI - это встроенный механизм Dota 2. Это не сторонняя программа.
@@ -601,6 +611,16 @@ Important:
 
 - `Personal Twitch account` manages predictions on the channel used for OAuth.
 - `Streamer channel by login` resolves the channel by login, then OAuth must be completed while signed in as that broadcaster. A separate moderator OAuth may be used only for supported chat actions, not for Predictions.
+
+### Spoiler-free mode and highlights
+
+Under **Twitch**, enable **Spoiler-free mode** and enter your stream delay (1–1800 seconds, default 120). DotaStreamKit locks entries promptly and delays prediction results and chat posts sent through the app. Scheduled results survive restarts. Unscored matches can still be canceled immediately. The OBS overlay and dashboard show the live game.
+
+Enable **Automatically mark highlights** to see the latest 100 moments under **Log**, with the match ID, game clock and local time. Two personal kills within 18 game seconds start a marker. Later kills in the same chain update it. A Roshan kill reported by GSI gets a separate marker, including in spectator mode.
+
+For VOD timestamps, enable **Send markers to Twitch Highlighter**, reconnect Twitch and enable past broadcast storage. The log shows the VOD position when Twitch confirms the marker. [Twitch marker requirements](https://dev.twitch.tv/docs/api/markers/)
+
+If you use OBS stream delay, enter the same number of seconds below the Twitch Highlighter toggle to align markers with the VOD. Leave it at zero for an undelayed broadcast. Chat messages queued during a live broadcast are tied to that broadcast. Messages more than five minutes overdue are skipped.
 
 ### Dota GSI Setup
 

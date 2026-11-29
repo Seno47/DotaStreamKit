@@ -7,6 +7,13 @@
     "mode": "local",
     "publicBaseUrl": ""
   },
+  "broadcast": {
+    "spoilerFree": false,
+    "delaySeconds": 120,
+    "highlights": false,
+    "twitchMarkers": false,
+    "markerDelaySeconds": 0
+  },
   "twitch": {
     "clientId": "",
     "clientSecret": "",

@@ -16,6 +16,8 @@ struct Fixture {
     item: Arc<Mutex<Value>>,
     creates: Arc<AtomicUsize>,
     renewals: Arc<AtomicUsize>,
+    markers: Arc<AtomicUsize>,
+    messages: Arc<AtomicUsize>,
 }
 async fn exchange(State(f): State<Fixture>, Form(p): Form<HashMap<String, String>>) -> Json<Value> {
     assert_eq!(p["client_id"], "fixture-client");
@@ -67,6 +69,48 @@ async fn server(routes: Router) -> (String, tokio::task::JoinHandle<()>) {
     let task = tokio::spawn(async move { axum::serve(l, routes).await.unwrap() });
     (base, task)
 }
+async fn check_broadcast_tools(app: &App, f: &Fixture) {
+    app.change(|m| {
+        m.config["broadcast"]=json!({"highlights":true,"twitchMarkers":true,"spoilerFree":true,"delaySeconds":120,"markerDelaySeconds":60});
+        twitch_auth::hydrate(m);
+        assert_eq!(m.state["twitch"]["missingScopes"],json!([twitch_auth::MARKER_SCOPE]));
+        m.token["scopes"].as_array_mut().unwrap().push(json!(twitch_auth::MARKER_SCOPE));
+        twitch_auth::hydrate(m);
+        for (clock,kills) in [(100,5),(105,6),(112,7),(112,7),(125,8)] {
+            m.ingest(&json!({"map":{"matchid":"101","clock_time":clock,"game_state":"GAME_IN_PROGRESS"},
+                "player":{"activity":"playing","team_name":"radiant","kills":kills},"hero":{"id":14}}));
+        }
+        assert_eq!(m.state["highlights"].as_array().unwrap().len(),1);
+        assert_eq!(m.state["highlights"][0]["kills"],3);
+        assert_eq!(m.state["highlights"][0]["delivery"],"pending");
+        let payload=json!({"broadcaster_id":"42","sender_id":"42","message":"fixture ping"});
+        publications::queue_chat(m,payload,120)?;
+        Ok(())
+    }).await.unwrap();
+    highlights::send_next(app).await.unwrap();
+    assert_eq!(f.markers.load(Ordering::SeqCst), 0);
+    app.model.lock().await.state["highlights"][0]["markerDue"] =
+        json!(chrono::Utc::now().timestamp());
+    highlights::send_next(app).await.unwrap();
+    highlights::send_next(app).await.unwrap();
+    assert_eq!(f.markers.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        app.model.lock().await.state["highlights"][0]["vodSeconds"],
+        1234
+    );
+    publications::deliver_chat(app).await.unwrap();
+    assert_eq!(f.messages.load(Ordering::SeqCst), 1);
+    app.change(|m| {
+        m.state["delayedChat"][0]["dueAt"] = json!(chrono::Utc::now().timestamp_millis() - 1);
+        m.config["broadcast"]["spoilerFree"] = json!(false);
+        Ok(())
+    })
+    .await
+    .unwrap();
+    publications::deliver_chat(app).await.unwrap();
+    publications::deliver_chat(app).await.unwrap();
+    assert_eq!(f.messages.load(Ordering::SeqCst), 2);
+}
 #[tokio::test]
 async fn sign_in_refresh_chat_prediction_and_logout() {
     let f = Fixture::default();
@@ -77,7 +121,14 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         }))
         .route("/matches/125", get(|| async {Json(json!({"match_id":125,"start_time":1700000000,"duration":212,"radiant_win":true}))}))
         .route("/helix/predictions",get(list).post(create).merge(patch(finish)))
-        .route("/helix/chat/messages",post(|Json(v):Json<Value>|async move{
+        .route("/helix/streams/markers",post(|State(f): State<Fixture>,Json(v):Json<Value>|async move{
+            assert_eq!(v["user_id"],"42");
+            assert!(v["description"].as_str().unwrap().contains("Multi-kill"));
+            f.markers.fetch_add(1,Ordering::SeqCst);
+            Json(json!({"data":[{"id":"marker-1","position_seconds":1234}]}))
+        }))
+        .route("/helix/chat/messages",post(|State(f): State<Fixture>,Json(v):Json<Value>|async move{
+            f.messages.fetch_add(1,Ordering::SeqCst);
             assert_eq!(v,json!({"message":"fixture ping","sender_id":"42","broadcaster_id":"42"}));Json(json!({"data":[{"is_sent":true}]}))
         }))
         .route("/helix/streams",get(||async{Json(json!({"data":[{"type":"live","user_id":"42","id":"stream1","title":"Fixture","game_name":"Dota 2"}]}))}))
@@ -167,6 +218,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
     assert_eq!(f.renewals.load(Ordering::SeqCst), 1);
     twitch_routes::refresh_stream(&app).await.unwrap();
     assert_eq!(app.model.lock().await.state["twitch"]["isLive"], true);
+    check_broadcast_tools(&app, &f).await;
     let body = json!({"title":"Fixture?","winTitle":"Yes","loseTitle":"No"});
     let v = call(Method::POST, "/predictions")
         .json(&body)
@@ -209,6 +261,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         app.model.lock().await.state["activePrediction"]["status"],
         "LOCKED"
     );
+    app.model.lock().await.config["broadcast"]["spoilerFree"] = json!(true);
     assert_eq!(
         call(Method::POST, "/predictions/predict-1/resolve")
             .json(&json!({"winningOutcomeId":"answer-0"}))
@@ -218,6 +271,21 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
             .status(),
         200
     );
+    assert_eq!(f.item.lock().await["status"], "LOCKED");
+    assert_eq!(
+        app.model.lock().await.state["activePredictionMeta"]["publication"]["manual"],
+        true
+    );
+    app.change(|m| {
+        m.state["activePredictionMeta"]["publication"]["dueAt"] = json!(0);
+        m.config["broadcast"]["spoilerFree"] = json!(false);
+        Ok(())
+    })
+    .await
+    .unwrap();
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
     assert!(app.model.lock().await.state["activePrediction"].is_null());
     let mut attempts = HashMap::new();
     app.change(|m|{
@@ -245,8 +313,12 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         "LOCKED"
     );
     app.change(|m| {
+        m.config["broadcast"]["spoilerFree"]=json!(true);
+        publications::queue_result(m,"answer-0",true)?;
         m.ingest(&json!({"map":{"game_state":"POST_GAME","win_team":"radiant","matchid":"123","clock_time":50,"match_outcome":65},
             "player":{"activity":"playing","team_name":"radiant"}}));
+        assert!(m.state["activePredictionMeta"]["publication"].is_null());
+        m.config["broadcast"]["spoilerFree"]=json!(false);
         Ok(())
     })
     .await
@@ -344,11 +416,27 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         app.model.lock().await.state["activePredictionMeta"]["historyStatus"],
         "pending"
     );
+    app.change(|m| {
+        m.config["broadcast"]["spoilerFree"] = json!(true);
+        Ok(())
+    })
+    .await
+    .unwrap();
     match_history::check(&app, &client, &fake, 125, 1_000).await;
     assert_eq!(
         app.model.lock().await.state["activePredictionMeta"]["historyStatus"],
         "confirmed"
     );
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
+    assert_eq!(f.item.lock().await["status"], "LOCKED");
+    let mut restored = Model::load(dir.path(), 37273, false).unwrap();
+    let pending = &restored.state["activePredictionMeta"]["publication"];
+    assert_eq!(pending["winner"], "answer-0");
+    assert!(pending["dueAt"].as_i64().unwrap() > chrono::Utc::now().timestamp_millis());
+    restored.state["activePredictionMeta"]["publication"]["dueAt"] = json!(0);
+    *app.model.lock().await = restored;
     prediction_worker::tick(&app, &mut HashMap::new())
         .await
         .unwrap();

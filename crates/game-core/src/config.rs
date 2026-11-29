@@ -131,6 +131,14 @@ pub fn section(name: &str, v: &mut Value, defaults: &Value, windows: bool, ms: u
         *v = json!({});
     }
     match name {
+        "broadcast" => {
+            for key in ["spoilerFree", "highlights", "twitchMarkers"] {
+                v[key] = json!(v[key] == true);
+            }
+            v["delaySeconds"] = json!(v["delaySeconds"].as_u64().unwrap_or(120).clamp(1, 1800));
+            v["markerDelaySeconds"] =
+                json!(v["markerDelaySeconds"].as_u64().unwrap_or(0).min(1800));
+        }
         "matchIntel" | "spectatorMatchIntel" => intel(v, name == "spectatorMatchIntel"),
         "predictions" | "spectatorPredictions" => {
             crate::prediction_settings::normalize(v, defaults, ms)

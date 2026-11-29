@@ -2214,3 +2214,12 @@ code {
     justify-content: flex-start;
   }
 }
+.highlight-list {
+  padding-inline-start: 1.5rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+.highlight-list li {
+  margin-block: .45rem;
+}

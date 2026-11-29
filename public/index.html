@@ -616,6 +616,7 @@
               <label class="check"><input type="checkbox" data-backup-section="ui" checked> UI</label>
               <label class="check"><input type="checkbox" data-backup-section="deployment" checked> Режим запуска</label>
               <label class="check"><input type="checkbox" data-backup-section="twitch" checked> Twitch</label>
+              <label class="check"><input type="checkbox" data-backup-section="broadcast" checked><span data-broadcast-label="broadcastTitle">Эфир и лучшие моменты</span></label>
               <label class="check"><input type="checkbox" data-backup-section="dota" checked> Dota/GSI</label>
               <label class="check"><input type="checkbox" data-backup-section="updates" checked> Обновления</label>
               <label class="check"><input type="checkbox" data-backup-section="protection" checked> Защита и overlay</label>
@@ -641,6 +642,25 @@
           <p id="assetStatus" class="muted">Слоты еще не нарезаны.</p>
         </article>
 
+        <article class="panel wide" data-page="events" id="highlightHistoryPanel">
+          <h2 data-broadcast-label="highlightHistory">Последние моменты</h2>
+          <p id="highlightsEmpty" class="muted" data-broadcast-label="highlightEmpty">Пока нет отмеченных моментов.</p>
+          <ol id="highlightsList" class="highlight-list"></ol>
+        </article>
+        <article class="panel" data-page="twitch" id="broadcastSettings">
+          <h2 data-broadcast-label="broadcastTitle">Эфир и лучшие моменты</h2>
+          <div class="stack">
+            <label class="check"><input type="checkbox" id="spoilerFree"><span data-broadcast-label="spoilerLabel">Режим без спойлеров</span></label>
+            <label id="broadcastDelayWrap"><span data-broadcast-label="delayLabel">Задержка публикации в Twitch, секунды</span><input id="broadcastDelay" type="number" min="1" max="1800" step="1" value="120"></label>
+            <small class="muted" data-broadcast-label="spoilerHint">Приём баллов закрывается сразу. Результат прогноза и сообщения приложения в чат появятся после задержки.</small>
+            <output id="pendingTwitchResult" hidden></output>
+            <label class="check"><input type="checkbox" id="autoHighlights"><span data-broadcast-label="highlightLabel">Автоматически отмечать лучшие моменты</span></label>
+            <small class="muted" data-broadcast-label="highlightHint">Серия личных убийств и смерть Рошана. Последние 100 меток сохраняются на этом компьютере.</small>
+            <label class="check"><input type="checkbox" id="twitchMarkers"><span data-broadcast-label="markerLabel">Отправлять метки в Twitch Highlighter</span></label>
+            <label id="markerDelayWrap"><span data-broadcast-label="markerDelayLabel">Задержка трансляции в OBS, секунды</span><input type="number" id="markerDelay" min="0" max="1800" step="1" value="0"></label>
+            <small id="markerHelp" class="muted" data-broadcast-label="markerHint">Для меток Twitch включите сохранение трансляций и переподключите аккаунт после первого включения.</small>
+          </div>
+        </article>
         <article class="panel wide" data-page="events">
           <h2>Журнал</h2>
           <div id="events" class="events"></div>

@@ -1,6 +1,6 @@
 //! Predictions in the local dashboard.
 use super::*;
-pub(super) fn render_prediction(prediction: Value) -> Value {
+pub(super) fn render_prediction(prediction: Value, publication: Value) -> Value {
     let targets = list(&[
         control("activePrediction"),
         control("spectatorActivePrediction"),
@@ -33,11 +33,22 @@ pub(super) fn render_prediction(prediction: Value) -> Value {
     } else {
         v("")
     };
+    let due = publication.prop("dueAt");
+    let scheduled = if due.is_truthy() {
+        let time = construct("Date", &[due]).invoke("toLocaleTimeString", &[read!(current_lang)]);
+        format!(
+            " · {} {}",
+            web::text(t(v("delayedResult"))),
+            web::text(time)
+        )
+    } else {
+        String::new()
+    };
     targets.each(|target, _| {
         target.put(
             "textContent",
             v(format!(
-                "{}{}{} ({}) {}",
+                "{}{}{} ({}) {}{scheduled}",
                 web::text(prediction.prop("title")),
                 web::text(type_.clone()),
                 web::text(profile.clone()),

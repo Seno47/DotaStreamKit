@@ -74,7 +74,7 @@ pub fn observe(m: &mut Model, previous: &Value) {
         Value::Null
     } else if invalid {
         json!({"kind":"unscored_match","reason":"match was unscored or ended before 5:00","delaySeconds":0,"matchId":id})
-    } else if waiting {
+    } else if waiting || meta["publication"].is_object() {
         Value::Null
     } else {
         let raw = rules::cancel(meta, id, cfg, previous, &g);
@@ -85,6 +85,7 @@ pub fn observe(m: &mut Model, previous: &Value) {
         }
     };
     if invalid {
+        m.state["activePredictionMeta"]["publication"] = Value::Null;
         m.state["activePredictionMeta"]["unscoredMatch"] = json!(true);
         m.state["activePredictionMeta"]["latchedResult"] = Value::Null;
     } else if !waiting
@@ -98,13 +99,15 @@ pub fn observe(m: &mut Model, previous: &Value) {
             m.state["activePredictionMeta"]["latchedAt"] = json!(now());
         }
     }
+    candidate(m, cancel);
+    crate::publications::observe_result(m);
     if m.state["activePredictionRecovery"].is_object() {
         m.state["activePredictionRecovery"]["meta"] = m.state["activePredictionMeta"].clone();
     }
-    candidate(m, cancel);
 }
 pub fn disconnected(m: &mut Model) {
     if !ongoing(m)
+        || m.state["activePredictionMeta"]["publication"].is_object()
         || m.state["activePredictionMeta"]["unscoredMatch"] == true
         || m.state["activePredictionMeta"]["historyStatus"].is_string()
     {
@@ -189,6 +192,19 @@ pub async fn tick(
             }
             return Ok(());
         }
+        if let Some(due) = meta["publication"]["dueAt"].as_i64() {
+            if active["status"] == "ACTIVE" && claim(attempts, &id, "lock") {
+                drop(m);
+                end_locked(app, &id, "LOCKED", "").await?;
+            } else if active["status"] == "LOCKED"
+                && chrono::Utc::now().timestamp_millis() >= due
+                && claim(attempts, &id, "publish")
+            {
+                drop(m);
+                crate::publications::deliver_result(app, &id).await?;
+            }
+            return Ok(());
+        }
         if !confirmed && !rules::matches(meta, &m.state["activePredictionMatchId"], g) {
             return Ok(());
         }
@@ -210,6 +226,16 @@ pub async fn tick(
             return Ok(());
         }
         let uncontested = cfg["cancelUncontestedPrediction"] == true;
+        if crate::publications::delay(&m) > 0 {
+            drop(m);
+            app.change(|m| {
+                crate::publications::observe_result(m);
+                Ok(())
+            })
+            .await?;
+            app.prediction_work.notify_one();
+            return Ok(());
+        }
         drop(m);
         if uncontested {
             sync(app).await?;
@@ -241,17 +267,7 @@ pub async fn tick(
                 return Ok(());
             }
         }
-        let win = active["outcomes"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .find(|o| {
-                o["kind"] == result
-                    || (result == "yes" && o["kind"] == "win")
-                    || (result == "no" && o["kind"] == "lose")
-            })
-            .and_then(|o| o["id"].as_str())
-            .map(String::from);
+        let win = crate::twitch_predictions::winning_outcome(active, &result).map(String::from);
         drop(m);
         if let Some(win) = win {
             end_locked(app, &id, "RESOLVED", &win).await?;

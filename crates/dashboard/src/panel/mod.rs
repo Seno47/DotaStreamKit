@@ -73,6 +73,7 @@ mod protection_events;
 use protection_events::*;
 mod protection;
 use protection::*;
+mod broadcast;
 mod settings;
 use settings::*;
 mod actions;
@@ -90,6 +91,7 @@ pub fn start_dashboard() {
     bind_protection_events();
     bind_protection();
     bind_settings();
+    broadcast::bind();
     bind_prediction_events();
     bind_action_events();
 }

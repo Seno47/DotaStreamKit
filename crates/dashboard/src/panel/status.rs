@@ -141,6 +141,7 @@ pub(super) fn render(data: Value) -> Value {
     let config = data.clone().prop("config");
     let state = data.clone().prop("state");
     apply_language(config.clone());
+    broadcast::render(&config.prop("broadcast"), &state);
     render_app_version(data.prop("version"), state.prop("update"));
     control("gsiStatus").put(
         "textContent",
@@ -524,7 +525,10 @@ pub(super) fn render(data: Value) -> Value {
         control("installUpdate").put("textContent", t(v("openRelease")));
     }
     render_server_update_status(state.prop("update"));
-    render_prediction(state.prop("activePrediction"));
+    render_prediction(
+        state.prop("activePrediction"),
+        state.prop("activePredictionMeta").prop("publication"),
+    );
     render_events(state.prop("events").or_value(|| list(&[])));
     if !((read!(latest_update_status)).is_truthy())
         && !((builtin("sessionStorage").invoke("getItem", &[v("dsk.updateChecked")])).is_truthy())

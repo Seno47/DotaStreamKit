@@ -13,6 +13,7 @@ pub(crate) fn normalize_config(config: &mut Value, defaults: &Value) {
     let ms = chrono::Utc::now().timestamp_millis() as u64;
     for key in [
         "deployment",
+        "broadcast",
         "twitch",
         "ui",
         "predictions",
@@ -70,6 +71,7 @@ fn token() -> io::Result<String> {
 
 #[derive(Clone)]
 pub struct Model {
+    pub highlight_tracker: crate::highlights::Tracker,
     pub config: Value,
     pub state: Value,
     queue: Value,
@@ -172,6 +174,7 @@ impl Model {
         }
         let network = config["deployment"]["mode"] == "server" && server_password_configured;
         let mut model = Self {
+            highlight_tracker: Default::default(),
             config,
             state,
             queue: json!({}),
@@ -220,6 +223,7 @@ impl Model {
             self.validated = None;
             self.auth_error = None;
         }
+        self.state["delayedChat"] = Value::Null;
         self.stream = Value::Null;
         if channel && next["channelMode"] == "personal" {
             let id = self.token["broadcasterId"].as_str().unwrap_or("");
@@ -276,6 +280,7 @@ impl Model {
             obj.remove("twitchToken");
             obj.remove("pendingMatchHistory");
             obj.remove("recentMatchResults");
+            obj.remove("delayedChat");
         }
         state["streamerStats"] = summary::streamer(
             &state["streamerStats"],
@@ -360,6 +365,10 @@ impl Model {
             &mut self.config,
             &serde_json::from_str(CONFIG).expect("bundled defaults"),
         );
+        crate::twitch_auth::hydrate(self);
+        if self.config["broadcast"]["highlights"] != true {
+            self.highlight_tracker = Default::default();
+        }
         self.masks();
     }
     pub fn update_protection(&mut self, body: &Value) {
@@ -497,12 +506,13 @@ impl Model {
         if applied["configChanged"] == true {
             *own = applied["config"].clone();
         }
+        let mut intel = intel::update(&self.state["matchIntel"], packet, &gsi, &roster);
+        crate::highlights::observe(self, packet, &gsi, &intel);
         let cfg = if gsi["playerActivity"] == "spectating" {
             &self.config["protection"]["spectatorMatchIntel"]
         } else {
             &self.config["protection"]["matchIntel"]
         };
-        let mut intel = intel::update(&self.state["matchIntel"], packet, &gsi, &roster);
         let playing = gsi["gameState"]
             .as_str()
             .is_some_and(|s| s.contains("GAME_IN_PROGRESS"))

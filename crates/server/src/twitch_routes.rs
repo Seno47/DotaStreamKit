@@ -57,8 +57,18 @@ pub async fn chat(State(app): State<App>, Json(body): Json<Value>) -> Result<Res
         return Err(Failure::bad("Reconnect Twitch to grant user:write:chat"));
     }
     let payload = json!({"broadcaster_id":id,"sender_id":m.token["broadcasterId"],"message":text});
+    let delay = crate::publications::delay(&m);
     drop(m);
-    let result = helix(&app, Method::POST, "chat/messages", &[], Some(&payload)).await?;
+    if delay > 0 {
+        let receipt = app
+            .change(|m| crate::publications::queue_chat(m, payload, delay))
+            .await?;
+        return Ok(response(receipt));
+    }
+    Ok(response(send_chat(&app, &payload).await?))
+}
+pub async fn send_chat(app: &App, payload: &Value) -> Result<Value> {
+    let result = helix(app, Method::POST, "chat/messages", &[], Some(payload)).await?;
     if let Some(first) = result["data"].get(0)
         && first["is_sent"] == false
     {
@@ -69,11 +79,14 @@ pub async fn chat(State(app): State<App>, Json(body): Json<Value>) -> Result<Res
         ));
     }
     app.change(|m| {
-        m.event("twitch", format!("Chat message sent: {text}"));
+        m.event(
+            "twitch",
+            format!("Chat message sent: {}", s(payload, "message")),
+        );
         Ok(())
     })
     .await?;
-    Ok(response(result))
+    Ok(result)
 }
 pub async fn lookup(app: &App, login: &str) -> Result<Value> {
     let normalized = login.trim().trim_start_matches('@').to_lowercase();

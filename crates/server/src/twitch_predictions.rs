@@ -25,6 +25,14 @@ pub fn settings<'a>(m: &'a Model, profile: &str) -> &'a Value {
 fn active_state(v: &Value) -> bool {
     matches!(v["status"].as_str(), Some("ACTIVE" | "LOCKED"))
 }
+pub fn winning_outcome<'a>(active: &'a Value, result: &str) -> Option<&'a str> {
+    active["outcomes"].as_array()?.iter().find(|o| {
+        o["kind"] == result
+            || (result == "yes" && o["kind"] == "win")
+            || (result == "no" && o["kind"] == "lose")
+    })?["id"]
+        .as_str()
+}
 fn clear(m: &mut Model) {
     for key in [
         "activePrediction",
@@ -297,6 +305,25 @@ pub async fn end(
         .as_ref()
         .map(|b| s(&b.0, "winningOutcomeId"))
         .unwrap_or("");
+    if status == "RESOLVED" {
+        let m = app.model.lock().await;
+        if crate::publications::delay(&m) > 0
+            || m.state["activePredictionMeta"]["publication"].is_object()
+        {
+            drop(m);
+            let receipt = app
+                .change(|m| {
+                    broadcaster(m, true)?;
+                    if !ongoing(m) || m.state["activePrediction"]["id"] != id {
+                        return Err(Failure::conflict("Prediction is no longer active"));
+                    }
+                    crate::publications::queue_result(m, win, true)
+                })
+                .await?;
+            app.prediction_work.notify_one();
+            return Ok(response(receipt));
+        }
+    }
     Ok(response(end_locked(&app, &id, status, win).await?))
 }
 pub async fn end_locked(app: &App, id: &str, status: &str, win: &str) -> Result<Value> {

@@ -9,10 +9,11 @@ use axum::{
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use std::{collections::HashMap, fs, io, path::Path, sync::Arc};
-const CONFIG: [&str; 8] = [
+const CONFIG: [&str; 9] = [
     "ui",
     "deployment",
     "twitch",
+    "broadcast",
     "dota",
     "updates",
     "protection",
@@ -114,6 +115,10 @@ fn apply(
         }
     }
     crate::model::normalize_config(&mut model.config, &defaults);
+    crate::twitch_auth::hydrate(model);
+    if model.config["broadcast"]["highlights"] != true {
+        model.highlight_tracker = Default::default();
+    }
     if selected(keys, "streamerStats")
         && let Some(stats) = source.get("streamerStats")
     {

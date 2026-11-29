@@ -20,6 +20,15 @@ use tokio::sync::Mutex;
 use url::Url;
 
 pub const SCOPES: [&str; 2] = ["channel:manage:predictions", "user:write:chat"];
+pub const MARKER_SCOPE: &str = "channel:manage:broadcast";
+fn requested_scopes(m: &Model) -> Vec<&'static str> {
+    let mut scopes = SCOPES.to_vec();
+    let config = &m.config["broadcast"];
+    if config["highlights"] == true && config["twitchMarkers"] == true {
+        scopes.push(MARKER_SCOPE);
+    }
+    scopes
+}
 const TTL: Duration = Duration::from_secs(10 * 60);
 pub struct Auth {
     pub http: Twitch,
@@ -94,7 +103,7 @@ pub fn hydrate(m: &mut Model) {
     let t = &m.token;
     let authenticated = !s(t, "accessToken").is_empty();
     let granted = scopes(&t["scopes"]);
-    let missing = SCOPES
+    let missing = requested_scopes(m)
         .into_iter()
         .filter(|scope| authenticated && !granted.iter().any(|s| s == scope))
         .collect::<Vec<_>>();
@@ -136,6 +145,7 @@ pub async fn start(
     {
         return Ok(redirect_to("/?twitch=connected"));
     }
+    let scopes = requested_scopes(&m);
     drop(m);
     let mut buf = [0u8; 16];
     getrandom::fill(&mut buf).map_err(|_| {
@@ -164,7 +174,7 @@ pub async fn start(
         q.append_pair("client_id", &client)
             .append_pair("redirect_uri", &redirect)
             .append_pair("response_type", "code")
-            .append_pair("scope", &SCOPES.join(" "))
+            .append_pair("scope", &scopes.join(" "))
             .append_pair("state", &csrf);
         if force {
             q.append_pair("force_verify", "true");
@@ -361,6 +371,7 @@ pub async fn logout(State(app): State<App>, body: Option<Json<Value>>) -> Result
             ));
         }
         m.event("twitch", "Logged out");
+        m.state["delayedChat"] = Value::Null;
         m.token = json!({});
         m.auth_error = None;
         m.stream = Value::Null;

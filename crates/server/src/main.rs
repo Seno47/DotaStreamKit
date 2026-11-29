@@ -3,6 +3,7 @@
 mod assets;
 mod backup;
 mod dota;
+mod highlights;
 mod match_history;
 mod match_result;
 mod menu_ocr;
@@ -11,6 +12,7 @@ mod paths;
 #[cfg(windows)]
 mod picker;
 mod prediction_worker;
+mod publications;
 mod ranks;
 mod screen;
 mod security;
@@ -458,6 +460,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(ranks::run(app.clone()));
     tokio::spawn(match_history::run(app.clone()));
     tokio::spawn(prediction_worker::run(app.clone()));
+    tokio::spawn(publications::run(app.clone()));
     tokio::spawn(presence(app.clone()));
     tokio::spawn(twitch_routes::poll_stream(app.clone()));
     let mut router = Router::new()

@@ -57,7 +57,8 @@ const server = createServer((req, res) => {
   } catch { res.writeHead(404).end(); }
 });
 function controls() {
-  return [...document.body.querySelectorAll('*')].filter(el => !['SCRIPT','STYLE'].includes(el.tagName)).map(el => ({
+  const newBroadcastControls = '#highlightHistoryPanel, #broadcastSettings, label:has(> [data-backup-section="broadcast"])';
+  return [...document.body.querySelectorAll('*')].filter(el => !['SCRIPT','STYLE'].includes(el.tagName) && !el.closest(newBroadcastControls)).map(el => ({
     tag:el.tagName,id:el.id,
     attributes:[...el.attributes].filter(a=>a.name !== 'id').map(a => [a.name,a.value]).sort((a,b) => a[0].localeCompare(b[0])),
     text:[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').replace(/\s+/g,' ').trim(),
@@ -99,6 +100,15 @@ function controls() {
         for (let i=0;i<old.length;i++) assert.deepEqual(current[i],old[i],language+' '+section+' element '+i);
       }
     }
+    // Verify the new controls separately, then compare backups with the same sections selected.
+    const current = pages[1];
+    await current.locator('[data-page-target="twitch"]').click();
+    assert.equal(await current.locator('#spoilerFree').isChecked(), false);
+    assert.equal(await current.locator('#broadcastDelay').inputValue(), '120');
+    const saved = current.waitForRequest(r => r.method()==='POST' && new URL(r.url()).pathname==='/api/config');
+    await current.locator('#autoHighlights').check();
+    assert.deepEqual((await saved).postDataJSON(), {broadcast:{highlights:true}});
+    await current.locator('[data-backup-section="broadcast"]').evaluate(input => { input.checked=false; });
     for (const [id, value] of [
       ['autoDraft', false], ['rankDisplayMinutes', '29'], ['showPlayerFlags', true],
       ['spectatorRankDisplayMinutes', '31'], ['spectatorGameLabelTemplate', 'Game {game_id}'],
