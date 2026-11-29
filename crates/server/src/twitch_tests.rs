@@ -47,8 +47,13 @@ async fn create(State(f): State<Fixture>, Json(v): Json<Value>) -> Json<Value> {
     *f.item.lock().await = item.clone();
     Json(json!({"data":[item]}))
 }
-async fn finish(State(f): State<Fixture>, Query(q): Query<HashMap<String, String>>) -> Json<Value> {
+async fn finish(State(f): State<Fixture>, Json(q): Json<Value>) -> Json<Value> {
     assert_eq!(q["id"], "predict-1");
+    assert_eq!(q["broadcaster_id"], "42");
+    assert_eq!(
+        q.get("winning_outcome_id").is_some(),
+        q["status"] == "RESOLVED"
+    );
     let mut item = f.item.lock().await;
     item["status"] = json!(q["status"]);
     if q["status"] == "RESOLVED" {
@@ -239,17 +244,71 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         "LOCKED"
     );
     app.change(|m| {
-        let before = m.state["gsi"].clone();
-        m.state["gsi"]["gameState"] = json!("POST_GAME");
-        m.state["gsi"]["winTeam"] = json!("radiant");
-        prediction_worker::observe(m, &before);
+        m.ingest(&json!({"map":{"game_state":"POST_GAME","win_team":"radiant","matchid":"123","clock_time":50},
+            "player":{"activity":"playing","team_name":"radiant"}}));
         Ok(())
     })
     .await
     .unwrap();
     prediction_worker::tick(&app, &mut attempts).await.unwrap();
-    assert_eq!(f.item.lock().await["status"], "RESOLVED");
+    assert_eq!(
+        f.item.lock().await["status"],
+        "CANCELED",
+        "a 50-second match must refund both sides"
+    );
     assert!(app.model.lock().await.state["activePrediction"].is_null());
+    // The next match's early milestone is remembered, but both sides can still be refunded.
+    app.change(|m| {
+        let cfg = &mut m.config["predictions"];
+        cfg["selectedType"] = json!("streamer_kills");
+        m.ingest(
+            &json!({"map":{"game_state":"GAME_IN_PROGRESS","matchid":"124","clock_time":60},
+            "player":{"activity":"playing","team_name":"radiant","kills":0},"hero":{"id":14}}),
+        );
+        Ok(())
+    })
+    .await
+    .unwrap();
+    assert_eq!(
+        call(Method::POST, "/predictions")
+            .json(&json!({}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    app.change(|m| {
+        m.ingest(
+            &json!({"map":{"game_state":"GAME_IN_PROGRESS","matchid":"124","clock_time":120},
+            "player":{"activity":"playing","team_name":"radiant","kills":99},"hero":{"id":14}}),
+        );
+        Ok(())
+    })
+    .await
+    .unwrap();
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
+    assert_eq!(
+        app.model.lock().await.state["activePredictionMeta"]["latchedResult"],
+        "yes"
+    );
+    assert_eq!(f.item.lock().await["status"], "ACTIVE");
+    app.change(|m| {
+        m.ingest(
+            &json!({"map":{"game_state":"GAME_IN_PROGRESS","matchid":"124","clock_time":300},
+            "player":{"activity":"playing","team_name":"radiant","kills":99},"hero":{"id":14}}),
+        );
+        Ok(())
+    })
+    .await
+    .unwrap();
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
+    assert_eq!(f.item.lock().await["status"], "RESOLVED");
+
     *f.item.lock().await = json!({"id":"external","status":"ACTIVE"});
     app.change(|m|{
         let cfg=&mut m.config["spectatorPredictions"];cfg["autoCreate"]=json!(true);cfg["forceStreamOnline"]=json!(true);
@@ -257,7 +316,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         Ok(())
     }).await.unwrap();
     prediction_worker::tick(&app, &mut attempts).await.unwrap();
-    assert_eq!(f.creates.load(Ordering::SeqCst), 2);
+    assert_eq!(f.creates.load(Ordering::SeqCst), 3);
     assert_eq!(
         app.model.lock().await.state["autoPredictionSuppressedKey"],
         "spectator:match:456"

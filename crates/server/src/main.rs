@@ -3,6 +3,7 @@
 mod assets;
 mod backup;
 mod dota;
+mod match_result;
 mod menu_ocr;
 mod model;
 mod paths;

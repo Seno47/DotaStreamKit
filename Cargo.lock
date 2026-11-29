@@ -483,7 +483,7 @@ dependencies = [
 
 [[package]]
 name = "dota-browser-ui"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "js-sys",
  "serde_json",
@@ -493,7 +493,7 @@ dependencies = [
 
 [[package]]
 name = "dota-dashboard"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "base64 0.22.1",
  "dota-browser-ui",
@@ -507,7 +507,7 @@ dependencies = [
 
 [[package]]
 name = "dota-game-core"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "js-sys",
  "proptest",
@@ -518,7 +518,7 @@ dependencies = [
 
 [[package]]
 name = "dota-launcher"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "native-windows-gui",
  "open",
@@ -527,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "dota-overlay"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "dota-browser-ui",
  "gloo-render",
@@ -540,7 +540,7 @@ dependencies = [
 
 [[package]]
 name = "dota-server"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -564,7 +564,7 @@ dependencies = [
 
 [[package]]
 name = "dota-updater"
-version = "1.6.0"
+version = "2.0.0"
 dependencies = [
  "is_elevated",
  "runas",
@@ -3677,7 +3677,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "1.6.0"
+version = "2.0.0"
 
 [[package]]
 name = "yoke"

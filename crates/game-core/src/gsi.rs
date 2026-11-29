@@ -134,7 +134,10 @@ pub fn snapshot(
     let prev = activity::previous_state(previous);
     let state_value = preferred([&map["game_state"]]);
     let state = text(state_value).to_ascii_uppercase();
-    let id = preferred([&map["matchid"], &map["match_id"]]);
+    let id = [&map["matchid"], &map["match_id"]]
+        .into_iter()
+        .find(|v| truthy(v) && v.as_str() != Some("0"))
+        .unwrap_or(&Value::Null);
     let clock = &map["clock_time"];
     let local = activity::local_payload(packet);
     let (candidates, signal) = activity::signal(packet);

@@ -127,6 +127,15 @@ pub async fn sync(app: &App) -> Result<()> {
         .find(|p| p["id"] == id);
     app.change(|m| {
         if let Some(p) = item.filter(|p| active_state(p)) {
+            // GSI may bind the match or invalidate a latched outcome while Helix is in flight.
+            let (meta, mid) = if m.state["activePrediction"]["id"] == id {
+                (
+                    m.state["activePredictionMeta"].clone(),
+                    m.state["activePredictionMatchId"].clone(),
+                )
+            } else {
+                (meta, mid)
+            };
             record(m, p, &meta, &mid);
         } else {
             clear(m);
@@ -292,18 +301,14 @@ pub async fn end(
 }
 pub async fn end_locked(app: &App, id: &str, status: &str, win: &str) -> Result<Value> {
     let channel = broadcaster(&*app.model.lock().await, true)?;
-    let mut params = vec![
-        ("broadcaster_id", channel.as_str()),
-        ("id", id),
-        ("status", status),
-    ];
+    let mut body = json!({"broadcaster_id":channel, "id":id, "status":status});
     if status == "RESOLVED" {
         if win.is_empty() {
             return Err(Failure::bad("winningOutcomeId is required"));
         }
-        params.push(("winning_outcome_id", win));
+        body["winning_outcome_id"] = json!(win);
     }
-    let result = helix(app, Method::PATCH, "predictions", &params, None).await;
+    let result = helix(app, Method::PATCH, "predictions", &[], Some(&body)).await;
     if result.as_ref().is_err_and(|e| e.0 == StatusCode::NOT_FOUND) {
         app.change(|m| {
             if m.state["activePrediction"]["id"] == id {

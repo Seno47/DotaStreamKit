@@ -408,31 +408,27 @@ impl Model {
             .find(|p| !account.is_null() && p["accountId"] == account)
             .unwrap_or(&Value::Null);
         let previous = &self.state["gsi"];
-        let gsi = gsi::snapshot(previous, packet, &list, streamer, &account, &now);
-        let result = if gsi["gameState"]
-            .as_str()
-            .is_some_and(|s| s.contains("POST_GAME"))
-            && gsi["winTeam"].is_string()
-            && gsi["playerTeam"].is_string()
-        {
-            if gsi["winTeam"] == gsi["playerTeam"] {
-                "win"
-            } else {
-                "lose"
-            }
-        } else {
+        let mut gsi = gsi::snapshot(previous, packet, &list, streamer, &account, &now);
+        crate::match_result::observe(
+            previous,
+            &mut gsi,
+            packet,
+            &self.state["recentMatchResults"],
+        );
+        let match_id = dota_game_core::automation::match_id(&gsi);
+        let history = &self.state["recentMatchResults"];
+        let result = if crate::match_result::recorded(history, &match_id).is_some() {
             ""
+        } else {
+            crate::match_result::player_result(&gsi)
         };
-        let match_id = [
-            &gsi["matchId"],
-            &gsi["activeMatchId"],
-            &previous["matchId"],
-            &previous["activeMatchId"],
-        ]
-        .into_iter()
-        .find(|v| !v.is_null())
-        .cloned()
-        .unwrap_or_default();
+        if crate::match_result::unscored(&gsi) {
+            crate::match_result::remember(
+                &mut self.state["recentMatchResults"],
+                &match_id,
+                "unscored",
+            );
+        }
         let own = &mut self.config["protection"]["matchIntel"];
         let player = &packet["player"];
         if gsi["playerActivity"] == "playing"
@@ -488,6 +484,13 @@ impl Model {
             &now,
             self.state["twitch"]["isLive"] != false,
         );
+        if applied["changed"] == true {
+            crate::match_result::remember(
+                &mut self.state["recentMatchResults"],
+                &match_id,
+                "counted",
+            );
+        }
         self.state["streamerStats"] = applied["state"].clone();
         if applied["configChanged"] == true {
             *own = applied["config"].clone();

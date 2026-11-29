@@ -96,7 +96,7 @@ pub fn cancel(meta: &Value, id: &Value, cfg: &Value, previous: &Value, g: &Value
         Some(format!(
             "new game context started before prediction was closed ({old} -> {key})"
         ))
-    } else if truthy(id) && truthy(&current) && id != &current {
+    } else if truthy(id) && truthy(&current) && display(id) != display(&current) {
         Some(format!(
             "new match started before prediction was closed ({} -> {})",
             display(id),
@@ -114,14 +114,6 @@ pub fn cancel(meta: &Value, id: &Value, cfg: &Value, previous: &Value, g: &Value
     let game = text(&g["gameState"]).to_ascii_uppercase();
     if game.contains("DISCONNECT") {
         return json!({"reason":"Dota reported disconnect during an active match","delaySeconds":cfg["autoCancelDisconnectSeconds"],"protectContested":true,"matchId":bound});
-    }
-    if game.contains("POST_GAME")
-        && !truthy(&g["winTeam"])
-        && [previous, g]
-            .iter()
-            .all(|v| number(&v["clockTime"]).unwrap_or(0.) < 300.)
-    {
-        return json!({"reason":"post-game reached without a winner for a short/unscored match","delaySeconds":60,"matchId":bound});
     }
     Value::Null
 }

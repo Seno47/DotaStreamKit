@@ -52,8 +52,12 @@ pub fn observe(m: &mut Model, previous: &Value) {
     let meta = &m.state["activePredictionMeta"];
     let id = &m.state["activePredictionMatchId"];
     let cfg = settings(m, rules::owner(meta));
+    let same_game = rules::matches(meta, id, &g);
+    let invalid = meta["unscoredMatch"] == true || (same_game && crate::match_result::unscored(&g));
     let cancel = if cfg["autoCancelInvalidGame"] != true {
         Value::Null
+    } else if invalid {
+        json!({"kind":"unscored_match","reason":"match was unscored or ended before 5:00","delaySeconds":0,"matchId":id})
     } else {
         let raw = rules::cancel(meta, id, cfg, previous, &g);
         if raw.is_null() && prediction::continue_left(&m.state["predictionCancelCandidate"], &g) {
@@ -62,35 +66,26 @@ pub fn observe(m: &mut Model, previous: &Value) {
             raw
         }
     };
-    if rules::matches(meta, id, &g) && !matches!(meta["latchedResult"].as_str(), Some("yes" | "no"))
+    if invalid {
+        m.state["activePredictionMeta"]["unscoredMatch"] = json!(true);
+        m.state["activePredictionMeta"]["latchedResult"] = Value::Null;
+    } else if same_game
+        && (g["inGameScreen"] == true || crate::match_result::can_settle(&g))
+        && !matches!(meta["latchedResult"].as_str(), Some("yes" | "no"))
     {
-        let outcome = if g["gameState"]
-            .as_str()
-            .is_some_and(|s| s.contains("POST_GAME"))
-            && !g["winTeam"].is_null()
-            && !g["playerTeam"].is_null()
-        {
-            if g["winTeam"] == g["playerTeam"] {
-                "win"
-            } else {
-                "lose"
-            }
-        } else {
-            ""
-        };
+        let outcome = crate::match_result::player_result(&g);
         if let Some(result) = prediction::result(meta, &g, outcome) {
             m.state["activePredictionMeta"]["latchedResult"] = json!(result);
             m.state["activePredictionMeta"]["latchedAt"] = json!(now());
-            if m.state["activePredictionRecovery"].is_object() {
-                m.state["activePredictionRecovery"]["meta"] =
-                    m.state["activePredictionMeta"].clone();
-            }
         }
+    }
+    if m.state["activePredictionRecovery"].is_object() {
+        m.state["activePredictionRecovery"]["meta"] = m.state["activePredictionMeta"].clone();
     }
     candidate(m, cancel);
 }
 pub fn disconnected(m: &mut Model) {
-    if !ongoing(m) {
+    if !ongoing(m) || m.state["activePredictionMeta"]["unscoredMatch"] == true {
         return;
     }
     let cfg = settings(m, rules::owner(&m.state["activePredictionMeta"]));
@@ -161,7 +156,10 @@ pub async fn tick(
             }
             return Ok(());
         }
-        if !rules::matches(meta, &m.state["activePredictionMatchId"], g) {
+        if !c.is_null()
+            || meta["unscoredMatch"] == true
+            || !rules::matches(meta, &m.state["activePredictionMatchId"], g)
+        {
             return Ok(());
         }
         if prediction::should_lock(active, meta, cfg, g) && claim(attempts, &id, "lock") {
@@ -171,7 +169,8 @@ pub async fn tick(
             return Ok(());
         }
         let result = s(meta, "latchedResult").to_owned();
-        if cfg["autoResolve"] != true
+        if !crate::match_result::can_settle(g)
+            || cfg["autoResolve"] != true
             || !matches!(result.as_str(), "yes" | "no")
             || !claim(attempts, &id, "resolve")
         {
@@ -185,6 +184,10 @@ pub async fn tick(
         let m = app.model.lock().await;
         let active = &m.state["activePrediction"];
         if active["id"] != id
+            || !crate::match_result::can_settle(&m.state["gsi"])
+            || !m.state["predictionCancelCandidate"].is_null()
+            || m.state["activePredictionMeta"]["unscoredMatch"] == true
+            || m.state["activePredictionMeta"]["latchedResult"] != result
             || !rules::matches(
                 &m.state["activePredictionMeta"],
                 &m.state["activePredictionMatchId"],

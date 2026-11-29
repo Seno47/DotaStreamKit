@@ -127,7 +127,7 @@ http://localhost:37273/overlay.html
 2. Открой самый свежий релиз и скачай сборку для своей системы:
    - Windows, обычная установка: `DotaStreamKit-<version>-win-x64-Setup.exe`
    - Windows, portable-версия без установки: `DotaStreamKit-<version>-win-x64.zip`
-   - Linux Debian/Ubuntu x64: `DotaStreamKit-<version>-linux-x64.tar.gz`
+   - Linux x64 (Ubuntu 24.04+, Debian 13+): `DotaStreamKit-<version>-linux-x64.tar.gz`
    - macOS Apple Silicon: `DotaStreamKit-<version>-darwin-arm64.tar.gz`
    - macOS Intel: `DotaStreamKit-<version>-darwin-x64.tar.gz`
 3. На Windows проще запустить установщик: он предложит папку установки, ярлык на рабочем столе и добавит DotaStreamKit в меню Пуск. Если программа уже установлена, установщик предложит исправить/обновить установку или удалить её.
@@ -386,7 +386,7 @@ DotaStreamKit специально не подхватывает чужие ак
 
 `Максимальное время приёма Twitch` задаёт общий таймер приёма баллов. Галочка `Закрывать приём после начала игры` включает отдельный ранний предел только для автоматически созданных прогнозов, а поле под ней задаёт количество секунд. По умолчанию включено `60`: приём закрывается на `1:00` игрового времени, даже если таймер Twitch ещё не закончился. Если снять галочку, закрытие по игровому времени отключается. Опция `Автоматически завершать прогноз по результату` выбирает исход, когда результат прогноза уже однозначно известен — иногда это происходит ещё во время матча.
 
-Опция `Отменять незасчитанную игру` отменяет активный прогноз при сильных сигналах, что матч не должен засчитываться: долгий disconnect, новый match id при старом прогнозе, ранний post-game без победителя или выход из активного лобби/матча. Для краша/перезахода используется задержка, чтобы обычные 5 минут reconnect не отменяли прогноз сразу.
+Если матч заканчивается до `5:00` игрового времени или приходит явный признак незасчитанной игры, включённая по умолчанию опция `Отменять незасчитанную игру` возвращает баллы обеим сторонам, даже когда GSI называет победителя. При выключенной опции прогноз остаётся для ручного решения. Такой матч пропускается в W/L и расчётном MMR. Прогнозы на убийства и другие ранние события запоминают результат сразу, а выплату разрешают с `5:00`. Если длительность неизвестна, автоматическая выплата ждёт данных. Пять минут — защитный порог приложения. При поздней отмене матча, о которой GSI не сообщил, потребуется ручное решение. Для выхода из матча и потери связи действуют отдельные задержки.
 
 Опция `Отменять, если один исход без ставок` отменяет прогноз после игры, если хотя бы на один исход не поставили баллы канала. Перед отменой или завершением программа перечитывает состояние прогноза с Twitch, чтобы не решать исход по устаревшим локальным данным.
 
@@ -536,7 +536,7 @@ The dashboard contains a server mode, but this README intentionally covers only 
 2. Open the latest release and download the build for your system:
    - Windows, normal installer: `DotaStreamKit-<version>-win-x64-Setup.exe`
    - Windows, portable build: `DotaStreamKit-<version>-win-x64.zip`
-   - Linux Debian/Ubuntu x64: `DotaStreamKit-<version>-linux-x64.tar.gz`
+   - Linux x64 (Ubuntu 24.04+, Debian 13+): `DotaStreamKit-<version>-linux-x64.tar.gz`
    - macOS Apple Silicon: `DotaStreamKit-<version>-darwin-arm64.tar.gz`
    - macOS Intel: `DotaStreamKit-<version>-darwin-x64.tar.gz`
 3. On Windows, the installer is the recommended path. It lets you choose the install folder, create a desktop shortcut, and adds DotaStreamKit to the Start menu. If DotaStreamKit is already installed, setup offers to repair/update or remove it.
@@ -783,7 +783,7 @@ DotaStreamKit intentionally does not adopt unrelated active predictions on the c
 
 `Maximum Twitch entry time` sets the overall Channel Points entry timer. `Lock entries after the game starts` enables a separate early cutoff for automatically created predictions only, and the field below it sets the number of seconds. It is enabled at `60` by default, so entries lock at `1:00` game time even if the Twitch timer has not ended. Clear the checkbox to disable game-time locking. `Resolve automatically when the result is known` selects the outcome as soon as the prediction result is unambiguous, which can happen before the match ends.
 
-The `Cancel invalid game` option cancels active predictions on strong signals that a match should not count: long disconnect, a new match id while an old prediction is active, early post-game without a winner, or leaving an active lobby/match view. Crash/reconnect handling uses a delay so a normal reconnect window does not cancel instantly.
+If a match ends before `5:00` on the game clock or the feed explicitly marks it unscored, the default `Cancel invalid game` setting refunds both sides, even if GSI names a winner. Turning this setting off leaves the prediction for manual review. These matches do not change W/L or estimated MMR. Predictions on early kills and other milestones retain the observed outcome and can pay out from `5:00` onward. An unknown duration holds automatic payout pending more data. Five minutes is an application safeguard. Late invalidations that GSI never reports require manual review. Disconnects and leaving the game view use separate delays.
 
 The `Cancel if one outcome has no points` option cancels the prediction after the game if at least one outcome received no Channel Points. Before canceling or resolving, DotaStreamKit refreshes the prediction from Twitch so it does not decide from stale local data.
 

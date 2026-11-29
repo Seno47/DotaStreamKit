@@ -77,6 +77,14 @@ def main():
                 assert request(base, route) == (ROOT / "public" / path).read_bytes(), path
             request(base, "/gsi/dota2", {"auth":{"token":token},"map":{"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","matchid":"847"},"hero":{"id":14}})
             assert json.loads(request(base, "/api/state"))["state"]["gsi"]["heroName"] == "Pudge"
+            # A winner on the scoreboard must not award a 50-second game.
+            request(base, "/api/protection", {"matchIntel":{"showStreamerStats":True}})
+            request(base, "/gsi/dota2", {"auth":{"token":token},
+                "map":{"game_state":"POST_GAME","matchid":"847","clock_time":50,"win_team":"radiant"},
+                "player":{"activity":"playing","team_name":"radiant"}})
+            state = json.loads(request(base, "/api/state"))["state"]
+            assert state["gsi"]["lifecycleSeed"]["matchEvidence"]["unscored"] is True
+            assert state["streamerStats"]["wins"] == 7
             request(base, "/api/config", {"ui":{"language":"en"}})
         with server(binary, temp, port) as base:
             restored = json.loads(request(base, "/api/state"))

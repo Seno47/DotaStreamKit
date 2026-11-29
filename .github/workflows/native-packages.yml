@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-22.04, arch: linux-x64 }
+          - { runner: ubuntu-24.04, arch: linux-x64 }
           - { runner: macos-15, arch: darwin-arm64 }
           - { runner: macos-15-intel, arch: darwin-x64 }
     runs-on: ${{ matrix.runner }}
@@ -57,11 +57,11 @@ jobs:
               case "$lib" in /System/Library/*|/usr/lib/*) ;; *) echo "External runtime dependency: $lib"; exit 1 ;; esac
             done
           fi
-      - name: Start Linux package on a clean Debian 12 userspace
+      - name: Start Linux package on a clean Debian 13 userspace
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          docker run --rm -v "$GITHUB_WORKSPACE:/project:ro" -v "$RUNNER_TEMP/release-unpacked:/pkg:ro" debian:12-slim sh -ec '
+          docker run --rm -v "$GITHUB_WORKSPACE:/project:ro" -v "$RUNNER_TEMP/release-unpacked:/pkg:ro" debian:13-slim sh -ec '
             apt-get update -qq
             apt-get install --no-install-recommends -y python3 libwayland-client0 libxcb1 libstdc++6 ca-certificates >/dev/null
             python3 /project/scripts/test-release-package.py /pkg/*/DotaStreamKit
