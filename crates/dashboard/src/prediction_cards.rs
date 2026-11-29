@@ -91,8 +91,7 @@ fn metric_list(profile: &str) -> &'static [(&'static str, &'static str)] {
         OWN
     }
 }
-#[wasm_bindgen]
-pub fn options(
+pub(crate) fn options(
     select: Option<HtmlSelectElement>,
     lang: &str,
     profile: &str,
@@ -126,8 +125,7 @@ fn text_field(card: &Element, key: &str, fallback: &str) -> String {
         .filter(|v| !v.is_empty())
         .unwrap_or_else(|| fallback.to_owned())
 }
-#[wasm_bindgen]
-pub fn condition_fields(card: Option<Element>) {
+pub(crate) fn condition_fields(card: Option<Element>) {
     let Some(card) = card.filter(|c| c.get_attribute("data-custom").as_deref() == Some("true"))
     else {
         return;
@@ -182,8 +180,7 @@ fn localize_card(card: &Element, def: &Value, lang: &str, title: &str) -> Result
     condition_fields(Some(card.clone()));
     Ok(())
 }
-#[wasm_bindgen]
-pub fn prediction_cards(
+pub(crate) fn prediction_cards(
     root: Element,
     select: Element,
     defs: &str,
@@ -271,8 +268,7 @@ fn as_text(v: &Value) -> String {
         v.to_string()
     }
 }
-#[wasm_bindgen]
-pub fn prediction_values(root: Element, types: &str, custom: &str) -> Result<()> {
+pub(crate) fn prediction_values(root: Element, types: &str, custom: &str) -> Result<()> {
     let types = parse(types)?;
     let custom = parse(custom)?;
     let active = doc().active_element();
@@ -345,8 +341,7 @@ fn numeric(v: &str) -> Value {
         json!(v.parse::<f64>().ok())
     }
 }
-#[wasm_bindgen]
-pub fn collect_predictions(root: Element, defs: &str, custom: bool) -> Result<String> {
+pub(crate) fn collect_predictions(root: Element, defs: &str, custom: bool) -> Result<String> {
     let defs = parse(defs)?;
     let mut types = json!({});
     let mut templates = vec![];

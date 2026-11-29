@@ -6,8 +6,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$package = Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json
-$version = $package.version
+$manifestVersion = Select-String -LiteralPath (Join-Path $root "Cargo.toml") -Pattern '^version\s*=\s*"([^"]+)"\s*$'
+if (!$manifestVersion) { throw "Missing Rust workspace version in Cargo.toml." }
+$version = $manifestVersion.Matches.Groups[1].Value
 $dist = Join-Path $root "dist"
 $releaseName = "DotaStreamKit-$version-$Configuration"
 $releaseRoot = Join-Path $dist $releaseName

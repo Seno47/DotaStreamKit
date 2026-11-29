@@ -11,12 +11,10 @@ pub(crate) fn doc() -> Document {
 pub(crate) fn elements(list: web_sys::NodeList) -> impl Iterator<Item = Element> {
     (0..list.length()).filter_map(move |i| list.item(i)?.dyn_into().ok())
 }
-#[wasm_bindgen]
-pub fn translate(language: &str, key: &str) -> String {
+pub(crate) fn translate(language: &str, key: &str) -> String {
     crate::catalog::translate(language, key).into()
 }
-#[wasm_bindgen]
-pub fn language(setting: &str) -> String {
+pub(crate) fn language(setting: &str) -> String {
     if matches!(setting, "en" | "ru") {
         return setting.into();
     }
@@ -35,21 +33,18 @@ pub fn language(setting: &str) -> String {
     };
     if ru { "ru".into() } else { "en".into() }
 }
-#[wasm_bindgen]
-pub fn variable_label(lang: &str, variable: &str) -> String {
+pub(crate) fn variable_label(lang: &str, variable: &str) -> String {
     let key = variable.replace(['{', '}'], "");
     let lookup = format!("variable.{key}");
     let label = crate::catalog::translate(lang, &lookup);
     if label == lookup { key } else { label.into() }
 }
-#[wasm_bindgen]
-pub fn account_id(value: &str) -> String {
+pub(crate) fn account_id(value: &str) -> String {
     dota_game_core::players::account(&Value::String(value.into()))
         .map(|n| n.to_string())
         .unwrap_or_default()
 }
-#[wasm_bindgen]
-pub fn country_code(value: &str) -> String {
+pub(crate) fn country_code(value: &str) -> String {
     let code = value.trim().to_ascii_uppercase();
     if code.len() == 2 && code.bytes().all(|b| b.is_ascii_uppercase()) {
         code
@@ -57,8 +52,7 @@ pub fn country_code(value: &str) -> String {
         String::new()
     }
 }
-#[wasm_bindgen]
-pub fn setup_prediction_panels() -> Result<(), JsValue> {
+pub(crate) fn setup_prediction_panels() -> Result<(), JsValue> {
     let doc = doc();
     let Some(source) = doc.query_selector("[data-page=\"predictions\"]")? else {
         return Ok(());
@@ -140,8 +134,7 @@ pub fn setup_prediction_panels() -> Result<(), JsValue> {
     grid.insert_before(&clone, source.next_sibling().as_ref())?;
     Ok(())
 }
-#[wasm_bindgen]
-pub fn activate_page(requested: &str) -> Result<String, JsValue> {
+pub(crate) fn activate_page(requested: &str) -> Result<String, JsValue> {
     let doc = doc();
     let panels = elements(doc.query_selector_all("[data-page]")?).collect::<Vec<_>>();
     let page = if panels
@@ -171,8 +164,7 @@ pub fn activate_page(requested: &str) -> Result<String, JsValue> {
     }
     Ok(page.into())
 }
-#[wasm_bindgen]
-pub fn translate_tabs(lang: &str) -> Result<(), JsValue> {
+pub(crate) fn translate_tabs(lang: &str) -> Result<(), JsValue> {
     for tab in elements(doc().query_selector_all("[data-page-target]")?) {
         let name = tab.get_attribute("data-page-target").unwrap_or_default();
         let mut chars = name.chars();
@@ -196,8 +188,7 @@ fn remove_text(el: &Element) -> Result<(), JsValue> {
     }
     Ok(())
 }
-#[wasm_bindgen]
-pub fn label_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
+pub(crate) fn label_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
     let Some(el) = el else { return Ok(()) };
     remove_text(&el)?;
     let control = el.query_selector("input, select, textarea")?;
@@ -222,8 +213,7 @@ pub fn label_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
     }
     Ok(())
 }
-#[wasm_bindgen]
-pub fn option_text(el: Option<Element>, value: &str, text: &str) -> Result<(), JsValue> {
+pub(crate) fn option_text(el: Option<Element>, value: &str, text: &str) -> Result<(), JsValue> {
     if let Some(el) = el
         && let Some(opt) = el.query_selector(&format!("option[value=\"{value}\"]"))?
     {
@@ -231,8 +221,7 @@ pub fn option_text(el: Option<Element>, value: &str, text: &str) -> Result<(), J
     }
     Ok(())
 }
-#[wasm_bindgen]
-pub fn prefix_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
+pub(crate) fn prefix_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
     if let Some(el) = el {
         remove_text(&el)?;
         el.insert_before(
@@ -245,8 +234,7 @@ pub fn prefix_text(el: Option<Element>, text: &str) -> Result<(), JsValue> {
 static BINDINGS: LazyLock<Value> = LazyLock::new(|| {
     serde_json::from_str(include_str!("label-bindings.json")).expect("dashboard label bindings")
 });
-#[wasm_bindgen]
-pub fn translate_block(lang: &str, first_key: &str) -> Result<(), JsValue> {
+pub(crate) fn translate_block(lang: &str, first_key: &str) -> Result<(), JsValue> {
     let doc = doc();
     for rule in BINDINGS[first_key].as_array().into_iter().flatten() {
         let mut target = doc.query_selector(rule["selector"].as_str().expect("label selector"))?;
@@ -275,8 +263,7 @@ pub fn translate_block(lang: &str, first_key: &str) -> Result<(), JsValue> {
     Ok(())
 }
 
-#[wasm_bindgen]
-pub fn controls() -> Result<js_sys::Object, JsValue> {
+pub(crate) fn controls() -> Result<js_sys::Object, JsValue> {
     let doc = doc();
     let controls = js_sys::Object::new();
     for el in elements(doc.query_selector_all("[id]")?) {
@@ -298,8 +285,7 @@ pub fn controls() -> Result<js_sys::Object, JsValue> {
     }
     Ok(controls)
 }
-#[wasm_bindgen]
-pub fn resource(name: &str) -> Result<JsValue, JsValue> {
+pub(crate) fn resource(name: &str) -> Result<JsValue, JsValue> {
     let resources = include_str!("preview-assets.json");
     thread_local! {static DATA:std::cell::OnceCell<JsValue>=const{std::cell::OnceCell::new()};}
     DATA.with(|data| {

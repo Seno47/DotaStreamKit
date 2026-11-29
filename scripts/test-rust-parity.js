@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { createContext, runInContext } from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { core, encode } from '../src/rust-core.js';
-import { collectMatchPlayers, updateMatchIntel } from '../src/game-intel.js';
-import { inferPredictionResult } from '../src/prediction-result.js';
+import { core, encode } from './rust-fixtures/rust-core.js';
+import { collectMatchPlayers, updateMatchIntel } from './rust-fixtures/game-intel.js';
+import { inferPredictionResult } from './rust-fixtures/prediction-result.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const revision = '5172c2c';

@@ -4,7 +4,7 @@ import {
   normalizeAccountId,
   notablePlayersFromRankCache,
   updateMatchIntel
-} from '../src/game-intel.js';
+} from './rust-fixtures/game-intel.js';
 
 assert.equal(normalizeAccountId('76561198083722517'), 123456789);
 assert.equal(normalizeAccountId('123456789'), 123456789);

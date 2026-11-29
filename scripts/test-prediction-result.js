@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { inferPredictionResult, latchPredictionResult } from '../src/prediction-result.js';
+import { inferPredictionResult, latchPredictionResult } from './rust-fixtures/prediction-result.js';
 
 const postGame = { gameState: 'DOTA_GAMERULES_STATE_POST_GAME' };
 

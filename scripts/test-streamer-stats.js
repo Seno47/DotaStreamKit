@@ -9,7 +9,7 @@ import {
   resetStreamerSession,
   restorePreviousStreamerSession,
   updateStreamerSessionPresence
-} from '../src/streamer-stats.js';
+} from './rust-fixtures/streamer-stats.js';
 
 assert.equal(rankMedalFromMmr(0).medal, 'calibration');
 assert.equal(rankMedalFromMmr(1).medal, 1);

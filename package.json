@@ -25,19 +25,18 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/start-native.js",
-    "start:legacy": "node src/server.js",
     "stop": "powershell -ExecutionPolicy Bypass -File scripts/stop.ps1",
     "check": "cargo check --locked --workspace",
-    "build:rust-core": "node scripts/build-rust-core.js",
+    "build:rust-core": "cargo run --locked -p xtask -- wasm",
     "test:rust-parity": "node scripts/test-rust-parity.js",
     "test:draft-phase": "node scripts/test-draft-phase.js",
-    "test:safe-merge": "node scripts/test-safe-merge.js",
+    "test:safe-merge": "cargo test --locked -p dota-server store::tests::merge_filters_reserved_keys",
     "test:prediction-safety": "node scripts/test-prediction-safety.js",
     "test:prediction-result": "node scripts/test-prediction-result.js",
     "test:game-intel": "node scripts/test-game-intel.js",
     "test:streamer-stats": "node scripts/test-streamer-stats.js",
     "test:menu-mmr-ocr": "node scripts/test-menu-mmr-ocr.js",
-    "test:screen-capture": "node scripts/test-screen-capture.js",
+    "test:screen-capture": "cargo test --locked -p dota-server screen::tests",
     "test:server-api": "node scripts/test-server-api.js",
     "test:server-security": "node scripts/test-server-security.js",
     "build:stock-assets": "node scripts/build-stock-assets.js",
@@ -53,9 +52,7 @@
     "node": ">=20.9.0"
   },
   "license": "MIT",
-  "dependencies": {
-    "node-screenshots": "^0.2.8",
-    "sharp": "^0.35.3",
-    "tesseract.js": "^7.0.0"
+  "devDependencies": {
+    "sharp": "^0.35.3"
   }
 }

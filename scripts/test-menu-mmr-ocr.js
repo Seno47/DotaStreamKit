@@ -3,7 +3,7 @@ import {
   isDotaMainMenu,
   parseMmrFromOcrText,
   selectMenuMmrOcrResult
-} from '../src/menu-mmr-ocr.js';
+} from './rust-fixtures/menu-mmr-ocr.js';
 
 assert.equal(parseMmrFromOcrText('2 869\nРейтинг'), 2869);
 assert.equal(parseMmrFromOcrText('2,869\nMMR'), 2869);

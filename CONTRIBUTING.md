@@ -15,16 +15,15 @@ This project is a local tool for Dota 2 streamers. Changes should keep that use 
 
 Requirements:
 
-- Node.js 20 or newer
+- Node.js 20.9 or newer for asset and test tooling
 - npm
 - PowerShell for the bundled Windows helper scripts
 - Stable Rust, CMake and a C++ compiler. On Windows install the Visual Studio Desktop development with C++ workload including CMake. On Linux install the development packages for XCB, Xrandr, DBus, PipeWire, Wayland, EGL, GBM and Clang.
 
-Install dependencies and start the local app:
+Start the local app from the checkout.
 
 ```powershell
-npm install
-npm start
+cargo run --locked -p dota-server
 ```
 
 Dashboard:
@@ -41,21 +40,21 @@ http://localhost:37273/overlay.html
 
 ## Rust development
 
-The game rules and the OBS overlay compile to WebAssembly. The Windows release also builds its launcher and updater from the Cargo workspace. A checkout includes the WebAssembly modules needed for `npm start`.
+The control panel and OBS overlay compile from Rust to WebAssembly. The replay tests also build WebAssembly bindings for the shared game rules. The Windows release also builds its launcher and updater from the Cargo workspace. A checkout includes the WebAssembly modules needed for `npm start`.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
-npm run build:rust-core
+cargo run --locked -p xtask -- wasm
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo test --locked --workspace
 npm run test:rust-parity
 ```
 
-Start the native server from a checkout with `cargo run --locked -p dota-server` or `npm start`. It listens on port 37273 and reads `data/`. For isolated testing use `cargo run --locked -p dota-server -- --preview` on port 37274 with `output/native-preview/`. Both accept `PORT` and `DOTASTREAMKIT_DATA_DIR`. The native server includes English and Russian OCR models and uses system screen capture. A first build needs network access for Tesseract, Leptonica and language data. Windows archives contain the Rust launcher, updater and server. Build Linux and macOS archives on the matching architecture with the corresponding release script under PowerShell 7. The original Node host is available with `npm run start:legacy` for compatibility tests.
+Start the native server from a checkout with `cargo run --locked -p dota-server` or `npm start`. It listens on port 37273 and reads `data/`. For isolated testing use `cargo run --locked -p dota-server -- --preview` on port 37274 with `output/native-preview/`. Both accept `PORT` and `DOTASTREAMKIT_DATA_DIR`. The native server includes English and Russian OCR models and uses system screen capture. A first build needs network access for Tesseract, Leptonica and language data. Windows archives contain the Rust launcher, updater and server. Build Linux and macOS archives on the matching architecture with the corresponding release script under PowerShell 7.
 
-The HTTP contract tests use the native debug binary by default. Use `DOTASTREAMKIT_TEST_LEGACY=1` for the Node reference. To run them against Rust on Windows:
+Install the test dependencies with `npm ci`. The HTTP contract tests use the native debug binary by default. On Windows run the following commands.
 
 ```powershell
 cargo build --locked -p dota-server

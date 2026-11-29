@@ -29,8 +29,7 @@ fn inputs() -> Vec<HtmlInputElement> {
         .filter_map(|e| e.dyn_into().ok())
         .collect()
 }
-#[wasm_bindgen]
-pub fn backup_checks(all: bool) {
+pub(crate) fn backup_checks(all: bool) {
     let Some(master) = doc()
         .get_element_by_id("backupAll")
         .and_then(|el| el.dyn_into::<HtmlInputElement>().ok())
@@ -63,8 +62,7 @@ fn status(key: &str) -> Result<(), JsValue> {
     }
     Ok(())
 }
-#[wasm_bindgen]
-pub async fn export_backup() -> Result<(), JsValue> {
+pub(crate) async fn export_backup() -> Result<(), JsValue> {
     let sections = sections();
     if sections.is_empty() {
         alert(&t("backupHelp"));
@@ -99,8 +97,7 @@ pub async fn export_backup() -> Result<(), JsValue> {
     Url::revoke_object_url(&url)?;
     status("backupExported")
 }
-#[wasm_bindgen]
-pub async fn import_backup() -> Result<(), JsValue> {
+pub(crate) async fn import_backup() -> Result<(), JsValue> {
     let input = doc()
         .get_element_by_id("importBackupFile")
         .ok_or("Missing backup upload")?
@@ -176,8 +173,7 @@ fn render_assets(data: &Value) {
         el.set_text_content(Some(&line));
     }
 }
-#[wasm_bindgen]
-pub async fn refresh_assets(force: bool) {
+pub(crate) async fn refresh_assets(force: bool) {
     let now = js_sys::Date::now();
     if !force && CHECKED.with(|c| now - c.get() < 2000.) {
         LAST.with_borrow(render_assets);
@@ -194,8 +190,7 @@ pub async fn refresh_assets(force: bool) {
         LAST.replace(data);
     }
 }
-#[wasm_bindgen]
-pub async fn upload_asset(name: &str, file: Option<File>) -> Result<(), JsValue> {
+pub(crate) async fn upload_asset(name: &str, file: Option<File>) -> Result<(), JsValue> {
     let Some(file) = file else { return Ok(()) };
     let mime = file.type_();
     if !matches!(mime.as_str(), "image/png" | "image/jpeg" | "image/webp") {

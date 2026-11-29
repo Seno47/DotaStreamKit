@@ -6,7 +6,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
-$version = (Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
+$manifestVersion = Select-String -LiteralPath (Join-Path $root "Cargo.toml") -Pattern '^version\s*=\s*"([^"]+)"\s*$'
+if (!$manifestVersion) { throw "Missing Rust workspace version in Cargo.toml." }
+$version = $manifestVersion.Matches.Groups[1].Value
 $dist = Join-Path $root "dist"
 $releaseName = "DotaStreamKit-$version-$Configuration"
 $releaseRoot = Join-Path $dist $releaseName
@@ -49,7 +51,7 @@ if (Test-Path $zipPath) {
 New-Item -ItemType Directory -Force -Path $appDir, $runtimeDir | Out-Null
 
 Copy-Item -LiteralPath (Join-Path $targetDir "release/dota-server.exe") -Destination $runtimeDir
-foreach ($item in @("README.md", "LICENSE", "SECURITY.md", "public")) {
+foreach ($item in @("README.md", "LICENSE", "SECURITY.md", "licenses", "public")) {
   Copy-Item -LiteralPath (Join-Path $root $item) -Destination $appDir -Recurse -Force
 }
 

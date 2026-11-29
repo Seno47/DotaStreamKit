@@ -422,7 +422,7 @@ npm run stop
 npm start
 ```
 
-Сервер, Windows-лаунчер и обновлятор работают на Rust. Для запуска из исходников установите Rust, CMake и компилятор C++, затем выполните `cargo run --locked -p dota-server`. Сервер откроет порт 37273 и прочитает папку `data/`. Для тестов добавьте `-- --preview` — это порт 37274 и отдельная папка `output/native-preview/`. В готовой сборке для Windows всё уже есть. OBS-оверлей и часть панели управления используют WebAssembly. [Сборка и проверка](CONTRIBUTING.md#rust-development).
+Сервер, Windows-лаунчер и обновлятор работают на Rust. Для запуска из исходников установите Rust, CMake и компилятор C++, затем выполните `cargo run --locked -p dota-server`. Сервер откроет порт 37273 и прочитает папку `data/`. Для тестов добавьте `-- --preview` — это порт 37274 и отдельная папка `output/native-preview/`. В готовой сборке для Windows всё уже есть. OBS-оверлей и панель управления используют WebAssembly. [Сборка и проверка](CONTRIBUTING.md#rust-development).
 
 
 В релизной сборке просто закрой старое окно/процесс DotaStreamKit и запусти заново.
@@ -817,7 +817,7 @@ npm run stop
 npm start
 ```
 
-The server, Windows launcher and updater run on Rust. To start from source, install Rust, CMake and a C++ compiler, then run `cargo run --locked -p dota-server`. It listens on port 37273 and reads `data/`. Add `-- --preview` to use port 37274 and a separate `output/native-preview/` directory. The packaged Windows application includes the compiled binaries. The OBS overlay and parts of the dashboard run in WebAssembly. [Build instructions](CONTRIBUTING.md#rust-development).
+The server, Windows launcher and updater run on Rust. To start from source, install Rust, CMake and a C++ compiler, then run `cargo run --locked -p dota-server`. It listens on port 37273 and reads `data/`. Add `-- --preview` to use port 37274 and a separate `output/native-preview/` directory. The packaged Windows application includes the compiled binaries. Rust compiles the OBS overlay and the entire control panel to WebAssembly. [Build instructions](CONTRIBUTING.md#rust-development).
 
 
 For release builds, close the old DotaStreamKit process and start it again.

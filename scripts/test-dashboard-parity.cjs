@@ -17,6 +17,21 @@ config.ui.language = 'en';
 state.startedAt = '2026-01-01T00:00:00Z';
 state.update = { ...state.update, currentVersion: snap.version, latestVersion: snap.version, checkedAt: state.startedAt };
 state.streamerStats = { wins: 7, losses: 2, currentMmr: 4100 };
+config.protection.matchIntel.streamerAccounts = [
+  {accountId: 123456, label: 'First', mmr: 4100, goalMmr: 4500, goalStartMmr: 3900},
+  {accountId: 654321, label: 'Second', mmr: 3790, goalMmr: 4000, goalStartMmr: 3500}
+];
+config.protection.matchIntel.customNotablePlayers = [{accountId: 765432, name: 'Test player', countryCode: 'BR'}];
+Object.assign(state.streamerStats, {streamerAccountId: 123456, accountSessions:{123456:{wins:7,losses:2}}});
+state.gsi.heroName = 'Earthshaker';
+state.matchIntel.players = [{team:'radiant',slot:0,hero:'npc_dota_hero_earthshaker', name:'Test',accountId:123456}];
+state.activePrediction = {id:'fixture',profile:'spectator',title:'Fixture?',type:'custom_fixture',status:'ACTIVE',
+  outcomes:[{id:'optA',kind:'yes',title:'A',channelPoints:100},{id:'optB',kind:'no',title:'B',channelPoints:17}]};
+for (const key of ['predictions', 'spectatorPredictions']) {
+  config[key].customTemplates=[{id:'custom_fixture',label:'Fixture',enabled:true,weight:2,
+    condition:'metric_by_minute',metric:'total_kills',min:5,max:11,minMinute:10,maxMinute:20,
+    titleTemplate:'{hero} {radiant_hero_1} {dire_player_3} {target} {minute}',yesTitle:'A',noTitle:'B'}];
+}
 state.events = [{at:state.startedAt, type:'test',message:'fixture'}];
 const frame = () => 'data: ' + JSON.stringify(snap) + '\n\n';
 const server = createServer((req, res) => {
@@ -99,6 +114,39 @@ function controls() {
       }));
       assert.deepEqual(payloads[1],payloads[0],'Saved dashboard setting '+id);
     }
+    async function posted(path, action) {
+      const payloads = await Promise.all(pages.map(async page => {
+        const req = page.waitForRequest(r=>r.method()==='POST' && new URL(r.url()).pathname===path);
+        await action(page);
+        return (await req).postDataJSON();
+      }));
+      assert.deepEqual(payloads[1],payloads[0],path);
+      return payloads[1];
+    }
+    for (const prefix of ['', 'spectator']) {
+      const id = prefix ? 'spectatorPredictionForm' : 'predictionForm';
+      const payload = await posted('/api/config', p=>p.locator('#'+id).evaluate(form=>form.requestSubmit()));
+      assert.equal(payload[prefix ? 'spectatorPredictions' : 'predictions'].customTemplates[0].id, 'custom_fixture');
+    }
+    await posted('/api/protection', async p=>{
+      await p.locator('[data-action="edit-streamer-account"]').first().dispatchEvent('click');
+      await p.locator('#streamerAccountLabel').evaluate(el=>{el.value='Renamed';});
+      await p.locator('#addStreamerAccount').dispatchEvent('click');
+    });
+    const outcome = await posted('/api/twitch/predictions/fixture/resolve', p=>p.locator('#spectatorResolveWin').dispatchEvent('click'));
+    assert.equal(outcome.winningOutcomeId,'optA');
+    const backup = Buffer.from(JSON.stringify({version:1,sections:{ui:{language:'en'}}}));
+    const imported = await posted('/api/backup/import', p=>p.locator('#importBackupFile').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:backup}));
+    assert.deepEqual(imported.backup, JSON.parse(backup));
+    const uploaded = await posted('/api/assets', p=>p.locator('#draftScreenshotAsset').setInputFiles({name:'rating.png',mimeType:'image/png',buffer:readFileSync('crates/server/tests/fixtures/rating-en.png')}));
+    assert.equal(uploaded.name,'draft-screenshot.png');
+    const exports = await Promise.all(pages.map(async p=>{
+      const pending=p.waitForEvent('download');
+      await p.locator('#exportBackup').dispatchEvent('click');
+      const file=await pending;
+      return {name:file.suggestedFilename(),data:JSON.parse(readFileSync(await file.path(),'utf8'))};
+    }));
+    assert.deepEqual(exports[1],exports[0],'Backup download');
     assert.deepEqual(errors,[]);
     console.log('Dashboard parity passed in Russian and English across '+sections.length+' pages.');
   } catch (e) { if(errors.length) console.error(errors); throw e; }

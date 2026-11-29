@@ -32,8 +32,11 @@ fn hide(el: &Option<HtmlElement>, hidden: bool) {
         el.set_hidden(hidden);
     }
 }
-#[wasm_bindgen]
-pub fn draw_goal(root: Option<HtmlElement>, goal: &str, settings: &str) -> Result<(), JsValue> {
+pub(crate) fn draw_goal(
+    root: Option<HtmlElement>,
+    goal: &str,
+    settings: &str,
+) -> Result<(), JsValue> {
     let Some(root) = root else { return Ok(()) };
     let root = if root.class_list().contains("streamer-goal-preview") {
         root

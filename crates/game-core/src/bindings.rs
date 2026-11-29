@@ -1,4 +1,4 @@
-//! Narrow JSON boundary used by Node and the OBS browser during the native migration.
+//! JSON bindings for the differential tests against the historical JavaScript implementation.
 use crate::{draft, ocr, prediction};
 use serde_json::Value;
 use wasm_bindgen::prelude::*;

@@ -168,3 +168,23 @@ impl Drop for Instance {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn merge_filters_reserved_keys() {
+        let mut settings = json!({"safe":{"existing":true}});
+        merge(
+            &mut settings,
+            &json!({"__proto__":{"forbidden":true},"constructor":{"prototype":{}},"safe":{"prototype":{"nested":true},"value":42}}),
+        );
+        assert_eq!(settings, json!({"safe":{"existing":true,"value":42}}));
+        let mut nested = json!({});
+        merge(
+            &mut nested,
+            &json!({"a":{"b":{"__proto__":{"forbidden":true},"ok":1}},"list":[1,2,3]}),
+        );
+        assert_eq!(nested, json!({"a":{"b":{"ok":1}},"list":[1,2,3]}));
+    }
+}

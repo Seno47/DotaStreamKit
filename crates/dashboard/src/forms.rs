@@ -46,8 +46,7 @@ fn truthy(v: &Value) -> bool {
         _ => true,
     }
 }
-#[wasm_bindgen]
-pub fn read_settings(group: &str) -> String {
+pub(crate) fn read_settings(group: &str) -> String {
     let doc = doc();
     let mut out = json!({});
     for row in FORMS["read"][group].as_array().into_iter().flatten() {
@@ -81,8 +80,7 @@ pub fn read_settings(group: &str) -> String {
     }
     out.to_string()
 }
-#[wasm_bindgen]
-pub fn write_settings(group: &str, settings: &str) -> Result<(), JsError> {
+pub(crate) fn write_settings(group: &str, settings: &str) -> Result<(), JsError> {
     let cfg: Value = serde_json::from_str(settings)?;
     let doc = doc();
     let focused = doc.active_element();

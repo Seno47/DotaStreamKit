@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 default-members = ["crates/server"]
-members = ["crates/browser-ui", "crates/game-core", "crates/launcher", "crates/updater", "crates/overlay", "crates/dashboard", "crates/server"]
+members = ["crates/xtask", "crates/browser-ui", "crates/game-core", "crates/launcher", "crates/updater", "crates/overlay", "crates/dashboard", "crates/server"]
 
 [workspace.package]
 version = "1.5.11"

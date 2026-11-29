@@ -12,6 +12,8 @@ mod goal;
 #[cfg(target_arch = "wasm32")]
 mod network;
 #[cfg(target_arch = "wasm32")]
+mod panel;
+#[cfg(target_arch = "wasm32")]
 mod prediction_cards;
 
 #[cfg(any(target_arch = "wasm32", test))]

@@ -10,7 +10,7 @@ import {
   shouldAutoLockPredictionAtGameTime,
   withPredictionCreationLifecycle,
   shouldContinueLeftGameViewCancelCandidate
-} from '../src/prediction-safety.js';
+} from './rust-fixtures/prediction-safety.js';
 
 function prediction(points) {
   return {

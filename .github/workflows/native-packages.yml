@@ -6,13 +6,14 @@ on:
     paths:
       - 'Cargo*'
       - '.cargo/**'
-      - 'crates/server/**'
-      - 'crates/game-core/**'
+      - 'crates/**'
+      - 'public/**'
+      - 'licenses/**'
       - 'scripts/build-*-release.ps1'
       - '.github/workflows/native-packages.yml'
   pull_request:
     branches: [master]
-    paths: ['crates/server/**', 'Cargo*', 'scripts/build-*-release.ps1']
+    paths: ['crates/**', 'public/**', 'licenses/**', 'Cargo*', 'scripts/build-*-release.ps1']
 
 permissions:
   contents: read

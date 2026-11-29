@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { collectDraftHeroCounts, inferOwnPickPhase } from '../src/draft-phase.js';
+import { collectDraftHeroCounts, inferOwnPickPhase } from './rust-fixtures/draft-phase.js';
 
 const heroSelection = 'DOTA_GAMERULES_STATE_HERO_SELECTION';
 

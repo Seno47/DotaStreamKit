@@ -4,7 +4,9 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$version = (Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
+$manifestVersion = Select-String -LiteralPath (Join-Path $root "Cargo.toml") -Pattern '^version\s*=\s*"([^"]+)"\s*$'
+if (!$manifestVersion) { throw "Missing Rust workspace version in Cargo.toml." }
+$version = $manifestVersion.Matches.Groups[1].Value
 $releaseName = "DotaStreamKit-$version-$Configuration"
 $dist = Join-Path $root "dist"
 $target = @{ "linux-x64"="x86_64-unknown-linux-gnu"; "darwin-arm64"="aarch64-apple-darwin"; "darwin-x64"="x86_64-apple-darwin" }[$Configuration]
@@ -22,7 +24,7 @@ try {
   $pkg = New-Item -ItemType Directory -Path (Join-Path $stage $releaseName)
   $app = New-Item -ItemType Directory -Path (Join-Path $pkg "app")
   Copy-Item -LiteralPath $ServerBinary -Destination (Join-Path $pkg "DotaStreamKit")
-  foreach ($name in @("public","README.md","LICENSE","SECURITY.md")) {
+  foreach ($name in @("public","README.md","LICENSE","SECURITY.md","licenses")) {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination $app -Recurse
   }
   # tar records executable permissions on a Unix host.

@@ -4,8 +4,7 @@ use wasm_bindgen::{JsCast, prelude::*};
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{EventSource, MessageEvent, RequestInit, Response};
 
-#[wasm_bindgen]
-pub fn subscribe(receive: Function) -> Result<EventSource, JsValue> {
+pub(crate) fn subscribe(receive: Function) -> Result<EventSource, JsValue> {
     let source = EventSource::new("/api/events")?;
     let on_message = Closure::<dyn FnMut(MessageEvent)>::new(move |message: MessageEvent| {
         if let Some(raw) = message.data().as_string()
@@ -18,8 +17,7 @@ pub fn subscribe(receive: Function) -> Result<EventSource, JsValue> {
     source.set_onmessage(Some(on_message.into_js_value().unchecked_ref()));
     Ok(source)
 }
-#[wasm_bindgen]
-pub async fn request(path: &str, body: JsValue, method: &str) -> Result<JsValue, JsValue> {
+pub(crate) async fn request(path: &str, body: JsValue, method: &str) -> Result<JsValue, JsValue> {
     let init = RequestInit::new();
     init.set_method(method);
     if !body.is_null() && !body.is_undefined() {
