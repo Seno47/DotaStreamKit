@@ -1,0 +1,586 @@
+{
+  "ui": {
+    "language": "auto",
+    "predictionTemplateLanguage": ""
+  },
+  "deployment": {
+    "mode": "local",
+    "publicBaseUrl": ""
+  },
+  "twitch": {
+    "clientId": "",
+    "clientSecret": "",
+    "redirectUri": "http://localhost:37273/auth/twitch/callback",
+    "channelMode": "personal",
+    "targetChannelLogin": "",
+    "targetBroadcasterId": "",
+    "targetBroadcasterLogin": ""
+  },
+  "dota": {
+    "installPath": "",
+    "cfgDir": "",
+    "detectionSource": "",
+    "gsiToken": ""
+  },
+  "updates": {
+    "autoCheck": true,
+    "autoInstall": false
+  },
+  "protection": {
+    "autoDraft": true,
+    "autoMinimap": true,
+    "autoQueue": true,
+    "draftHideMode": "all",
+    "manualDraft": false,
+    "manualMinimap": false,
+    "manualTopBar": false,
+    "manualQueue": false,
+    "queueMode": "partial",
+    "queueAutoMode": "menu_search",
+    "referenceSize": {
+      "width": 1920,
+      "height": 1080
+    },
+    "minimapSize": "normal",
+    "minimapSide": "left",
+    "minimapStyle": "realistic",
+    "minimapOpacity": 0.92,
+    "minimapBoxes": {
+      "normal": {
+        "left": 0,
+        "bottom": 0,
+        "width": 272,
+        "height": 280
+      },
+      "large": {
+        "left": 0,
+        "bottom": 0,
+        "width": 326,
+        "height": 326
+      }
+    },
+    "minimapContentAreas": {
+      "normal": {
+        "left": -3,
+        "top": 12,
+        "width": 96,
+        "height": 91
+      },
+      "large": {
+        "left": -3,
+        "top": 12,
+        "width": 91,
+        "height": 91
+      }
+    },
+    "draftMaskParts": [
+      {
+        "left": 0,
+        "top": 128,
+        "width": 1920,
+        "height": 742
+      },
+      {
+        "left": 0,
+        "top": 870,
+        "width": 838,
+        "height": 194
+      },
+      {
+        "left": 1324,
+        "top": 870,
+        "width": 596,
+        "height": 194
+      },
+      {
+        "left": 0,
+        "top": 1064,
+        "width": 1920,
+        "height": 16
+      }
+    ],
+    "queueProfileRight": 398,
+    "queueChatBox": {
+      "left": 616,
+      "top": 742,
+      "width": 688,
+      "height": 317
+    },
+    "matchIntel": {
+      "enabled": true,
+      "showPlayerRanks": true,
+      "showPlayerFlags": false,
+      "showAegisTimer": true,
+      "showRoshanTimer": true,
+      "showStreamerStats": true,
+      "showStreamerRankMedal": true,
+      "showStreamerMmr": true,
+      "showStreamerWinLoss": true,
+      "streamerWinLossPosition": "left",
+      "streamerWinLossMenuPosition": "left",
+      "streamerWinLossGamePosition": "left",
+      "hideStreamerStatsDuringDraft": true,
+      "showStreamerMmrGoal": true,
+      "showStreamerMmrGoalInMenu": true,
+      "showStreamerMmrGoalDuringDraft": true,
+      "showStreamerMmrGoalInGame": true,
+      "showStreamerMmrGoalProgress": true,
+      "showStreamerMmrGoalCurrent": true,
+      "showStreamerMmrGoalStart": false,
+      "showStreamerMmrGoalTarget": true,
+      "showStreamerMmrGoalRecord": true,
+      "showStreamerMmrGoalWinRate": true,
+      "showStreamerMmrGoalEta": true,
+      "showStreamerMmrGoalDelta": true,
+      "showStreamerMmrGoalBackground": true,
+      "streamerMmrGoalTemplate": "classic",
+      "streamerMmrGoalFillStart": "#63c9ff",
+      "streamerMmrGoalFillEnd": "#8df0a1",
+      "streamerMmrGoalTrack": "#101720",
+      "streamerMmrGoalAccent": "#ffdf91",
+      "streamerMmrGoalText": "#f8f1df",
+      "streamerMmrGoalBarHeight": 13,
+      "streamerMmrGoalBarRadius": 7,
+      "streamerMmrGoalGlow": 12,
+      "streamerMmrGoalAnimationSpeed": 1,
+      "streamerMmrGoalPaddingTop": 10,
+      "streamerMmrGoalPaddingRight": 10,
+      "streamerMmrGoalPaddingBottom": 10,
+      "streamerMmrGoalPaddingLeft": 10,
+      "streamerMmrGoalAnimated": true,
+      "streamerMmrGoalStartPrefix": "",
+      "streamerMmrGoalStartSuffix": " → ",
+      "streamerMmrGoalCurrentPrefix": "",
+      "streamerMmrGoalCurrentSuffix": "",
+      "streamerMmrGoalTargetPrefix": "/ ",
+      "streamerMmrGoalTargetSuffix": "",
+      "streamerMmrGoalDeltaPrefix": "+",
+      "streamerMmrGoalDeltaSuffix": "",
+      "streamerMmrGoalCustomCss": "",
+      "streamerMedalSource": "auto",
+      "streamerMmr": 0,
+      "streamerGoalMmr": 0,
+      "streamerGoalStartMmr": 0,
+      "autoUpdateStreamerMmr": true,
+      "menuMmrOcrEnabled": false,
+      "menuMmrOcrRegion": null,
+      "autoBindStreamerAccounts": true,
+      "streamerAccounts": [],
+      "streamerMmrWinDelta": 25,
+      "streamerMmrLossDelta": 25,
+      "streamerMmrGoalSplitPositionsMigrated": false,
+      "overlayPositions": {
+        "streamerStatsMenu": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerStatsGame": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoalMenu": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoalGame": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoal": {
+          "x": 0,
+          "y": 0
+        },
+        "roshanTimer": {
+          "x": 0,
+          "y": 0
+        },
+        "predictionOverlay": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "rankDisplayMode": "minutes",
+      "rankDisplayMinutes": 12,
+      "customPlayers": []
+    },
+    "topBarSlots": [
+      {
+        "left": 208,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-0.png"
+      },
+      {
+        "left": 333,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-1.png"
+      },
+      {
+        "left": 457,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-2.png"
+      },
+      {
+        "left": 581,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-3.png"
+      },
+      {
+        "left": 706,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-4.png"
+      },
+      {
+        "left": 1096,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-5.png"
+      },
+      {
+        "left": 1220,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-6.png"
+      },
+      {
+        "left": 1344,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-7.png"
+      },
+      {
+        "left": 1468,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-8.png"
+      },
+      {
+        "left": 1592,
+        "top": 0,
+        "width": 122,
+        "height": 75,
+        "asset": "topbar-slot-9.png"
+      }
+    ],
+    "matchIntelSlots": [
+      {
+        "left": 548,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 610,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 672,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 734,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 796,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 1064,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 1126,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 1188,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 1250,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      },
+      {
+        "left": 1312,
+        "top": 0,
+        "width": 62,
+        "height": 40
+      }
+    ],
+    "spectatorMatchIntel": {
+      "enabled": true,
+      "showPlayerRanks": true,
+      "showPlayerFlags": false,
+      "showAegisTimer": true,
+      "showRoshanTimer": true,
+      "showStreamerStats": false,
+      "showStreamerRankMedal": true,
+      "showStreamerMmr": true,
+      "showStreamerWinLoss": true,
+      "streamerWinLossPosition": "left",
+      "streamerWinLossMenuPosition": "left",
+      "streamerWinLossGamePosition": "left",
+      "hideStreamerStatsDuringDraft": true,
+      "showStreamerMmrGoal": true,
+      "showStreamerMmrGoalInMenu": true,
+      "showStreamerMmrGoalDuringDraft": true,
+      "showStreamerMmrGoalInGame": true,
+      "showStreamerMmrGoalProgress": true,
+      "showStreamerMmrGoalCurrent": true,
+      "showStreamerMmrGoalStart": false,
+      "showStreamerMmrGoalTarget": true,
+      "showStreamerMmrGoalRecord": true,
+      "showStreamerMmrGoalWinRate": true,
+      "showStreamerMmrGoalEta": true,
+      "showStreamerMmrGoalDelta": true,
+      "showStreamerMmrGoalBackground": true,
+      "streamerMmrGoalTemplate": "classic",
+      "streamerMmrGoalFillStart": "#63c9ff",
+      "streamerMmrGoalFillEnd": "#8df0a1",
+      "streamerMmrGoalTrack": "#101720",
+      "streamerMmrGoalAccent": "#ffdf91",
+      "streamerMmrGoalText": "#f8f1df",
+      "streamerMmrGoalBarHeight": 13,
+      "streamerMmrGoalBarRadius": 7,
+      "streamerMmrGoalGlow": 12,
+      "streamerMmrGoalAnimationSpeed": 1,
+      "streamerMmrGoalPaddingTop": 10,
+      "streamerMmrGoalPaddingRight": 10,
+      "streamerMmrGoalPaddingBottom": 10,
+      "streamerMmrGoalPaddingLeft": 10,
+      "streamerMmrGoalAnimated": true,
+      "streamerMmrGoalStartPrefix": "",
+      "streamerMmrGoalStartSuffix": " → ",
+      "streamerMmrGoalCurrentPrefix": "",
+      "streamerMmrGoalCurrentSuffix": "",
+      "streamerMmrGoalTargetPrefix": "/ ",
+      "streamerMmrGoalTargetSuffix": "",
+      "streamerMmrGoalDeltaPrefix": "+",
+      "streamerMmrGoalDeltaSuffix": "",
+      "streamerMmrGoalCustomCss": "",
+      "streamerMedalSource": "auto",
+      "streamerMmr": 0,
+      "streamerGoalMmr": 0,
+      "streamerGoalStartMmr": 0,
+      "autoUpdateStreamerMmr": true,
+      "menuMmrOcrEnabled": false,
+      "menuMmrOcrRegion": null,
+      "autoBindStreamerAccounts": true,
+      "streamerAccounts": [],
+      "streamerMmrWinDelta": 25,
+      "streamerMmrLossDelta": 25,
+      "streamerMmrGoalSplitPositionsMigrated": false,
+      "overlayPositions": {
+        "streamerStatsMenu": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerStatsGame": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoalMenu": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoalGame": {
+          "x": 0,
+          "y": 0
+        },
+        "streamerMmrGoal": {
+          "x": 0,
+          "y": 0
+        },
+        "roshanTimer": {
+          "x": 0,
+          "y": 0
+        },
+        "predictionOverlay": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "rankDisplayMode": "minutes",
+      "rankDisplayMinutes": 12,
+      "customPlayers": [],
+      "showSpectatorGameLabel": true,
+      "spectatorGameLabelTemplate": "Spectating game: {game_id}"
+    }
+  },
+  "predictions": {
+    "autoCreate": false,
+    "forceStreamOnline": false,
+    "autoLockAtGameSeconds": 60,
+    "autoResolve": false,
+    "cancelUncontestedPrediction": false,
+    "autoCancelInvalidGame": true,
+    "autoCancelDisconnectSeconds": 390,
+    "titleTemplate": "Победа в этой игре?",
+    "winTitle": "Победа",
+    "loseTitle": "Поражение",
+    "windowSeconds": 180,
+    "selectionMode": "selected",
+    "selectedType": "win_loss",
+    "types": {
+      "win_loss": {
+        "enabled": true,
+        "weight": 3,
+        "titleTemplate": "Победа на {hero}?",
+        "yesTitle": "Победа",
+        "noTitle": "Поражение"
+      },
+      "streamer_kills": {
+        "enabled": true,
+        "weight": 2,
+        "min": 5,
+        "max": 12,
+        "titleTemplate": "{hero}: {target}+ киллов?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "streamer_deaths": {
+        "enabled": true,
+        "weight": 1,
+        "min": 4,
+        "max": 9,
+        "titleTemplate": "{hero}: {target}+ смертей?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "streamer_assists": {
+        "enabled": true,
+        "weight": 2,
+        "min": 8,
+        "max": 20,
+        "titleTemplate": "{hero}: {target}+ ассистов?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "no_death_until": {
+        "enabled": true,
+        "weight": 1,
+        "minMinute": 8,
+        "maxMinute": 15,
+        "titleTemplate": "{hero} не умрет до {minute}:00?",
+        "yesTitle": "Не умрет",
+        "noTitle": "Умрет"
+      },
+      "last_hits_by_minute": {
+        "enabled": true,
+        "weight": 2,
+        "min": 45,
+        "max": 85,
+        "minMinute": 10,
+        "maxMinute": 10,
+        "titleTemplate": "{hero}: {target}+ ластхитов к {minute}:00?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      }
+    },
+    "customTemplates": []
+  },
+  "spectatorPredictions": {
+    "autoCreate": false,
+    "forceStreamOnline": false,
+    "autoLockAtGameSeconds": 60,
+    "autoResolve": false,
+    "cancelUncontestedPrediction": false,
+    "autoCancelInvalidGame": true,
+    "autoCancelDisconnectSeconds": 390,
+    "titleTemplate": "Ставка на просматриваемую игру?",
+    "winTitle": "Победа",
+    "loseTitle": "Поражение",
+    "windowSeconds": 180,
+    "selectionMode": "selected",
+    "selectedType": "win_loss",
+    "types": {
+      "radiant_win": {
+        "enabled": true,
+        "weight": 3,
+        "titleTemplate": "Победа {radiant_team}?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "dire_win": {
+        "enabled": true,
+        "weight": 3,
+        "titleTemplate": "Победа {dire_team}?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "game_duration_at_least": {
+        "enabled": true,
+        "weight": 2,
+        "minMinute": 35,
+        "maxMinute": 55,
+        "titleTemplate": "Игра продлится {minute}:00?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "total_kills_by_minute": {
+        "enabled": true,
+        "weight": 2,
+        "min": 20,
+        "max": 45,
+        "minMinute": 20,
+        "maxMinute": 35,
+        "titleTemplate": "К {minute}:00 будет {target}+ убийств?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "radiant_kills_by_minute": {
+        "enabled": true,
+        "weight": 1,
+        "min": 10,
+        "max": 25,
+        "minMinute": 20,
+        "maxMinute": 35,
+        "titleTemplate": "{radiant_team}: {target}+ убийств к {minute}:00?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      },
+      "dire_kills_by_minute": {
+        "enabled": true,
+        "weight": 1,
+        "min": 10,
+        "max": 25,
+        "minMinute": 20,
+        "maxMinute": 35,
+        "titleTemplate": "{dire_team}: {target}+ убийств к {minute}:00?",
+        "yesTitle": "Да",
+        "noTitle": "Нет"
+      }
+    },
+    "customTemplates": []
+  }
+}

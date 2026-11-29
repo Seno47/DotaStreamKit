@@ -422,6 +422,9 @@ npm run stop
 npm start
 ```
 
+Игровые правила и OBS-оверлей собираются из Rust в WebAssembly. Для обычного запуска готовые модули уже есть в репозитории. Сборка Windows-лаунчера и обновлятора требует Rust и инструментов MSVC. [Сборка и проверка модулей](CONTRIBUTING.md#rust-development).
+
+
 В релизной сборке просто закрой старое окно/процесс DotaStreamKit и запусти заново.
 
 #### Twitch подключён, но статус `disconnected` или `reconnect`
@@ -813,6 +816,9 @@ For development builds:
 npm run stop
 npm start
 ```
+
+The game rules and the OBS overlay compile from Rust to WebAssembly. The repository includes the modules for normal startup. Building the Windows launcher and updater requires Rust and the MSVC build tools. [Rust build and test commands](CONTRIBUTING.md#rust-development).
+
 
 For release builds, close the old DotaStreamKit process and start it again.
 

@@ -1,0 +1,20 @@
+//! Dota game rules shared by the native application and WebAssembly clients.
+#![forbid(unsafe_code)]
+
+mod activity;
+#[cfg(target_arch = "wasm32")]
+mod bindings;
+pub mod draft;
+mod events;
+pub mod gsi;
+pub mod heroes;
+pub mod intel;
+mod json;
+pub mod ocr;
+pub mod players;
+pub mod prediction;
+pub mod protection;
+pub mod rank;
+pub mod roster;
+pub mod stats;
+pub mod stream_settings;

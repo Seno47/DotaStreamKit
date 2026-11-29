@@ -18,6 +18,7 @@ Requirements:
 - Node.js 20 or newer
 - npm
 - PowerShell for the bundled Windows helper scripts
+- Stable Rust and the Windows MSVC build tools to build the Windows launcher and updater
 
 Install dependencies and start the local app:
 
@@ -37,6 +38,22 @@ OBS overlay:
 ```text
 http://localhost:37273/overlay.html
 ```
+
+## Rust development
+
+The game rules and the OBS overlay compile to WebAssembly. The Windows release also builds its launcher and updater from the Cargo workspace. A checkout includes the WebAssembly modules needed for `npm start`.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+npm run build:rust-core
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace
+npm run test:rust-parity
+```
+
+Commit updated generated modules alongside changes to their Rust sources. The parity test replays fixtures against commit `5172c2c` and requires its Git history. To compare both OBS implementations in Chromium, run `node scripts/test-overlay-parity.cjs` with Playwright installed and its Chromium browser available. Optionally set `PLAYWRIGHT_MODULE` and `PLAYWRIGHT_BROWSER` to an existing installation. To smoke-test a packaged Windows build, pass its unpacked directory to `scripts/test-windows-launcher.ps1 -ReleaseDirectory <path>`.
 
 ## Useful Checks
 

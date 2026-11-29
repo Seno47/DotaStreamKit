@@ -36,37 +36,19 @@ jobs:
         with:
           category: /language:javascript-typescript
 
-  analyze-csharp:
-    name: Analyze C#
+  analyze-rust:
+    name: Analyze Rust
     runs-on: windows-latest
     timeout-minutes: 30
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
         with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+          languages: rust
+          build-mode: none
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      - uses: github/codeql-action/analyze@v4
         with:
-          languages: csharp
-          build-mode: manual
-
-      - name: Build Windows launcher and updater
-        shell: pwsh
-        run: |
-          $nodeExe = (Get-Command node).Source
-          powershell -ExecutionPolicy Bypass -File scripts/build-windows-release.ps1 -NodeExe $nodeExe
-
-      - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@v4
-        with:
-          category: /language:csharp
+          category: /language:rust

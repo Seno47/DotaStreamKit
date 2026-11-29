@@ -27,6 +27,8 @@
     "start": "node src/server.js",
     "stop": "powershell -ExecutionPolicy Bypass -File scripts/stop.ps1",
     "check": "node --check src/server.js",
+    "build:rust-core": "node scripts/build-rust-core.js",
+    "test:rust-parity": "node scripts/test-rust-parity.js",
     "test:draft-phase": "node scripts/test-draft-phase.js",
     "test:safe-merge": "node scripts/test-safe-merge.js",
     "test:prediction-safety": "node scripts/test-prediction-safety.js",

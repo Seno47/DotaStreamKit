@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { core, encode } from './rust-core.js';
 import { createWorker, PSM } from 'tesseract.js';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +12,6 @@ import {
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const rootDir = join(__dirname, '..');
-
-const inGameStatePattern = /HERO_SELECTION|STRATEGY_TIME|TEAM_SHOWCASE|PRE_GAME|GAME_IN_PROGRESS|POST_GAME/i;
 
 let workerPromise = null;
 let tesseractCachePath = join(rootDir, 'data', 'tesseract-cache');
@@ -44,53 +43,11 @@ export function explainMenuOcrSkip(settings, gsi, dotaProcess, inFlight = false)
 }
 
 export function isDotaMainMenu(gsi, dotaProcess) {
-  if (dotaProcess?.running !== true) return false;
-  const state = String(gsi?.gameState || '');
-  if (inGameStatePattern.test(state)) return false;
-  if (gsi?.queueSearchSignal) return false;
-  if (gsi?.inGameScreen) return false;
-  const activity = String(gsi?.playerActivity || '').toLowerCase();
-  if (/play|spectat/.test(activity)) return false;
-  return true;
-}
-
-const mmrMarkerSource = '(?:рейтинг|rating|mmr)';
-const mmrNumberSource = "\\d(?:[\\d\\s,.'’]*\\d)?";
-const mmrMarkerOnlyPattern = new RegExp(`^\\s*${mmrMarkerSource}\\s*[:=\\-–—]?\\s*$`, 'i');
-const mmrAfterMarkerPattern = new RegExp(`^\\s*${mmrMarkerSource}\\s*[:=\\-–—]?\\s*(${mmrNumberSource})\\s*$`, 'i');
-const mmrBeforeMarkerPattern = new RegExp(`^\\s*(${mmrNumberSource})\\s*${mmrMarkerSource}\\s*$`, 'i');
-const mmrNumberOnlyPattern = new RegExp(`^\\s*(${mmrNumberSource})\\s*$`);
-
-function normalizeMmrCandidate(value) {
-  const numeric = Number(String(value || '').replace(/\D/g, ''));
-  return Number.isFinite(numeric) && numeric >= 1 && numeric <= 99999 ? Math.trunc(numeric) : null;
-}
-
-function extractMmrNumberNearMarker(lines, markerLineIndex) {
-  const line = lines[markerLineIndex] || '';
-  const direct = line.match(mmrAfterMarkerPattern) || line.match(mmrBeforeMarkerPattern);
-  if (direct) return normalizeMmrCandidate(direct[1]);
-  if (!mmrMarkerOnlyPattern.test(line)) return null;
-
-  const previousLine = (lines[markerLineIndex - 1] || '').match(mmrNumberOnlyPattern);
-  if (previousLine) return normalizeMmrCandidate(previousLine[1]);
-  const nextLine = (lines[markerLineIndex + 1] || '').match(mmrNumberOnlyPattern);
-  return nextLine ? normalizeMmrCandidate(nextLine[1]) : null;
-}
-
-function extractMmrNumber(source) {
-  const lines = String(source || '').split(/\r?\n/);
-  for (let index = 0; index < lines.length; index += 1) {
-    if (!new RegExp(mmrMarkerSource, 'i').test(lines[index])) continue;
-    const mmr = extractMmrNumberNearMarker(lines, index);
-    if (mmr !== null) return mmr;
-  }
-  return null;
+  return core.main_menu(encode(gsi), encode(dotaProcess));
 }
 
 export function parseMmrFromOcrText(text) {
-  const source = String(text || '');
-  return extractMmrNumber(source);
+  return core.mmr(String(text || '')) ?? null;
 }
 
 const ocrUpscaleFactor = 3;
@@ -142,35 +99,7 @@ async function recognizeProcessedImage(worker, imageBuffer) {
 }
 
 export function selectMenuMmrOcrResult(brightResult = {}, dimResult = {}) {
-  const results = [brightResult, dimResult].map((result) => ({
-    rawText: String(result?.rawText || '').trim(),
-    confidence: Number.isFinite(Number(result?.confidence)) ? Number(result.confidence) : 0,
-    mmr: parseMmrFromOcrText(result?.rawText)
-  }));
-  const rawText = results
-    .map((result) => result.rawText)
-    .filter(Boolean)
-    .join('\n');
-  const recognized = results.filter((result) => result.mmr !== null);
-
-  if (!recognized.length) {
-    return {
-      mmr: null,
-      rawText,
-      confidence: Math.max(...results.map((result) => result.confidence))
-    };
-  }
-
-  const distinctValues = new Set(recognized.map((result) => result.mmr));
-  if (distinctValues.size > 1) {
-    return { mmr: null, rawText, confidence: 0 };
-  }
-
-  return {
-    mmr: recognized[0].mmr,
-    rawText,
-    confidence: Math.max(...recognized.map((result) => result.confidence))
-  };
+  return JSON.parse(core.select_mmr(encode(brightResult), encode(dimResult)));
 }
 
 export async function recognizeMenuMmr(region) {

@@ -1,0 +1,16 @@
+[package]
+name = "dota-launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "DotaStreamKit"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+native-windows-gui = { version = "1.0.13", default-features = false, features = ["textbox", "notice", "embed-resource"] }
+open = "5"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

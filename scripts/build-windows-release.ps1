@@ -1,4 +1,5 @@
 param(
+  [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')]
   [string]$Configuration = "win-x64",
   [string]$NodeExe = "C:\Program Files\nodejs\node.exe"
 )
@@ -12,20 +13,28 @@ $releaseName = "DotaStreamKit-$version-$Configuration"
 $releaseRoot = Join-Path $dist $releaseName
 $appDir = Join-Path $releaseRoot "app"
 $runtimeDir = Join-Path $releaseRoot "runtime"
-$launcherSource = Join-Path $PSScriptRoot "launcher\DotaStreamKitLauncher.cs"
-$updaterSource = Join-Path $PSScriptRoot "launcher\DotaStreamKitUpdater.cs"
-$iconPath = Join-Path $PSScriptRoot "launcher\DotaStreamKit.ico"
 $launcherExe = Join-Path $releaseRoot "DotaStreamKit.exe"
 $updaterExe = Join-Path $releaseRoot "DotaStreamKitUpdater.exe"
 $zipPath = Join-Path $dist "$releaseName.zip"
-$csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-
+$distPrefix = [IO.Path]::GetFullPath($dist) + [IO.Path]::DirectorySeparatorChar
+foreach ($destination in @($releaseRoot, $zipPath)) {
+  if (![IO.Path]::GetFullPath($destination).StartsWith($distPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw "Release output is outside the dist directory."
+  }
+}
 if (!(Test-Path $NodeExe)) {
   throw "Node runtime not found: $NodeExe"
 }
-if (!(Test-Path $csc)) {
-  throw "C# compiler not found: $csc"
+$cargo = Get-Command cargo -ErrorAction SilentlyContinue
+if (!$cargo) {
+  $cargoPath = Join-Path $env:USERPROFILE ".cargo\bin\cargo.exe"
+  if (!(Test-Path -LiteralPath $cargoPath)) { throw "Install the stable Rust toolchain to build the Windows release." }
+} else {
+  $cargoPath = $cargo.Source
 }
+$targetDir = Join-Path $root "target"
+& $cargoPath build --locked --release --manifest-path (Join-Path $root "Cargo.toml") --target-dir $targetDir -p dota-launcher -p dota-updater
+if ($LASTEXITCODE -ne 0) { throw "Rust launcher/updater compilation failed." }
 
 if (Test-Path $releaseRoot) {
   Remove-Item -LiteralPath $releaseRoot -Recurse -Force
@@ -61,14 +70,8 @@ foreach ($item in $items) {
 
 Remove-Item -LiteralPath (Join-Path $appDir "scripts\launcher") -Recurse -Force -ErrorAction SilentlyContinue
 
-& $csc /nologo /target:winexe /win32icon:$iconPath /r:System.Windows.Forms.dll /r:System.Drawing.dll /out:$launcherExe $launcherSource
-if ($LASTEXITCODE -ne 0) {
-  throw "Launcher compilation failed"
-}
-& $csc /nologo /target:exe /win32icon:$iconPath /r:System.IO.Compression.FileSystem.dll /out:$updaterExe $updaterSource
-if ($LASTEXITCODE -ne 0) {
-  throw "Updater compilation failed"
-}
+Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKit.exe") -Destination $launcherExe
+Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKitUpdater.exe") -Destination $updaterExe
 
 Compress-Archive -LiteralPath $releaseRoot -DestinationPath $zipPath -CompressionLevel Optimal
 
