@@ -99,6 +99,13 @@ fn alive(pid: u32) -> bool {
     }
     #[cfg(not(windows))]
     {
+        #[cfg(target_os = "linux")]
+        if Path::new("/proc/self").is_dir() {
+            return match fs::metadata(format!("/proc/{pid}")) {
+                Ok(_) => true,
+                Err(e) => e.kind() != io::ErrorKind::NotFound,
+            };
+        }
         Command::new("ps")
             .args(["-p", &pid.to_string(), "-o", "pid="])
             .output()
@@ -128,7 +135,7 @@ impl Instance {
             .map_err(|_| io::Error::other("DotaStreamKit is already running"))?;
         let path = dir.join(".instance.lock");
         let identity = serde_json::to_vec(
-            &json!({"pid":std::process::id(),"port":port,"startedAt":super::now()}),
+            &json!({"pid":std::process::id(),"port":port,"startedAt":super::now(),"nativeGate":true}),
         )?;
         let mut fresh = NamedTempFile::new_in(dir)?;
         fresh.write_all(&identity)?;
@@ -137,16 +144,18 @@ impl Instance {
             Ok(_) => {}
             Err(e) if e.error.kind() == io::ErrorKind::AlreadyExists => {
                 let bytes = fs::read(&path)?;
-                let owner = serde_json::from_slice::<Value>(&bytes)
-                    .ok()
-                    .and_then(|v| v["pid"].as_u64())
-                    .and_then(|n| u32::try_from(n).ok());
+                let record = serde_json::from_slice::<Value>(&bytes).unwrap_or_default();
+                let owner = record["pid"].as_u64().and_then(|n| u32::try_from(n).ok());
                 // Older Node versions create an empty file immediately before writing the owner.
                 let just_created = fs::metadata(&path)?
                     .modified()?
                     .elapsed()
                     .is_ok_and(|age| age.as_secs() < 5);
-                if owner.is_some_and(alive) || (owner.is_none() && just_created) {
+                // Native instances hold the OS lock for their entire lifetime, including crashes.
+                // Legacy hosts only use the PID file, so verify their process before reclaiming it.
+                if record["nativeGate"] != true
+                    && (owner.is_some_and(alive) || (owner.is_none() && just_created))
+                {
                     return Err(io::Error::other("DotaStreamKit is already running"));
                 }
                 fs::remove_file(&path)?;
@@ -172,6 +181,22 @@ impl Drop for Instance {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn native_lock_recovers_after_a_crash_but_preserves_live_legacy_instances() {
+        let dir = tempfile::tempdir().unwrap();
+        let lock = Instance::acquire(dir.path(), 37273).unwrap();
+        let record = fs::read(dir.path().join(".instance.lock")).unwrap();
+        assert!(Instance::acquire(dir.path(), 37274).is_err());
+        drop(lock);
+        fs::write(dir.path().join(".instance.lock"), record).unwrap();
+        drop(Instance::acquire(dir.path(), 37273).unwrap());
+        fs::write(
+            dir.path().join(".instance.lock"),
+            json!({"pid":std::process::id()}).to_string(),
+        )
+        .unwrap();
+        assert!(Instance::acquire(dir.path(), 37273).is_err());
+    }
     #[test]
     fn merge_filters_reserved_keys() {
         let mut settings = json!({"safe":{"existing":true}});
