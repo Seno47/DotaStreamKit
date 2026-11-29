@@ -75,7 +75,14 @@ pub(super) fn render_update_status_text(status: Value) -> Value {
         button.put("type", v("button"));
         button.put("className", v("inline-update-button"));
         button.prop("dataset").put("installUpdateInline", v("true"));
-        button.put("textContent", t(v("installUpdateInline")));
+        button.put(
+            "textContent",
+            t(v(if uses_release_download() {
+                "openRelease"
+            } else {
+                "installUpdateInline"
+            })),
+        );
         control("updateStatus").invoke("append", std::slice::from_ref(&button));
     } else {
         control("updateStatus").put(
@@ -512,6 +519,10 @@ pub(super) fn render(data: Value) -> Value {
         "checked",
         v(config.prop("updates").prop("autoInstall") == v(true)),
     );
+    control("autoInstallUpdates").put("disabled", v(uses_release_download()));
+    if uses_release_download() {
+        control("installUpdate").put("textContent", t(v("openRelease")));
+    }
     render_server_update_status(state.prop("update"));
     render_prediction(state.prop("activePrediction"));
     render_events(state.prop("events").or_value(|| list(&[])));

@@ -7,6 +7,7 @@
   "supportDeveloper": "Поддержать",
   "installedVersion": "Версия",
   "updateAvailableInline": "доступна {version}",
+  "openRelease": "Открыть релиз",
   "installUpdateInline": "Установить",
   "subtitle": "Локальная защита стрима и автоматизация Twitch Predictions.",
   "pageProtection": "Защита",

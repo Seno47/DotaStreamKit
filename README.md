@@ -133,7 +133,7 @@ http://localhost:37273/overlay.html
 3. На Windows проще запустить установщик: он предложит папку установки, ярлык на рабочем столе и добавит DotaStreamKit в меню Пуск. Если программа уже установлена, установщик предложит исправить/обновить установку или удалить её.
 4. Для portable-архива распакуй сборку в удобную папку и запусти:
    - Windows: `DotaStreamKit.exe`
-   - Linux/macOS: `bash DotaStreamKit`
+   - Linux/macOS: `./DotaStreamKit`
 5. Открой панель:
 
    ```text
@@ -141,6 +141,8 @@ http://localhost:37273/overlay.html
    ```
 
 Если Windows SmartScreen предупреждает о неизвестном приложении, это нормально для unsigned-сборки. Запускай только файлы, скачанные из релизов этого репозитория.
+
+На Linux и macOS кнопка обновления открывает страницу релиза. Останови программу, распакуй новую сборку и перенеси свою папку `app/data` перед первым запуском.
 
 В разделе `Setup` можно вручную проверить обновления или включить проверку при запуске. DotaStreamKit устанавливает только готовые GitHub Release assets, поэтому случайный коммит из ветки `master` не попадёт пользователю как обновление.
 
@@ -317,7 +319,7 @@ MMR можно вести вручную или обновлять автома�
 
 Зависимости:
 
-- системные библиотеки для `node-screenshots`: `libxcb1`, `libxrandr2`, `libdbus-1-3`;
+- для захвата экрана используются системные библиотеки XCB, PipeWire, EGL, GBM и D-Bus;
 - **X11:** `slop` для выбора области (`sudo apt install slop`);
 - **Wayland (Sway/Hyprland и др.):** `slurp` для выбора области и `grim` как fallback захвата (`sudo apt install slurp grim`).
 
@@ -540,7 +542,7 @@ The dashboard contains a server mode, but this README intentionally covers only 
 3. On Windows, the installer is the recommended path. It lets you choose the install folder, create a desktop shortcut, and adds DotaStreamKit to the Start menu. If DotaStreamKit is already installed, setup offers to repair/update or remove it.
 4. For the portable archive, extract it and run:
    - Windows: `DotaStreamKit.exe`
-   - Linux/macOS: `bash DotaStreamKit`
+   - Linux/macOS: `./DotaStreamKit`
 5. Open:
 
    ```text
@@ -548,6 +550,8 @@ The dashboard contains a server mode, but this README intentionally covers only 
    ```
 
 If Windows SmartScreen warns you about an unknown app, that is expected for an unsigned build. Only run files downloaded from this repository's releases.
+
+On Linux and macOS the update button opens the release page. Stop the running version, extract the new archive and copy your existing `app/data` directory before the first launch.
 
 The `Setup` page can check for updates manually or on startup. Updates are installed only from published GitHub Release assets, so an unfinished commit on `master` will not be treated as an update.
 
@@ -712,7 +716,7 @@ In Match Intel, enable `Recognize current MMR via OCR`. DotaStreamKit reads the 
 
 Dependencies:
 
-- system libraries for `node-screenshots`: `libxcb1`, `libxrandr2`, `libdbus-1-3`;
+- screen capture uses the system XCB, PipeWire, EGL, GBM and D-Bus libraries;
 - **X11:** `slop` for region selection (`sudo apt install slop`);
 - **Wayland (Sway/Hyprland, etc.):** `slurp` for region selection and `grim` as capture fallback (`sudo apt install slurp grim`).
 

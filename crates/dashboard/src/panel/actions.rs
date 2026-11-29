@@ -13,6 +13,14 @@ pub(super) fn detect_dota() -> Value {
     })
 }
 
+/// The Linux and macOS archives are installed by extracting a published release.
+pub(super) fn uses_release_download() -> bool {
+    matches!(
+        read!(snapshot).prop("platform").as_string().as_deref(),
+        Some("linux" | "darwin")
+    )
+}
+
 pub(super) fn save_update_settings() -> Value {
     promise(async move {
         wait(api(
@@ -47,6 +55,7 @@ pub(super) fn check_updates(manual: Value) -> Value {
         render_update_status_text(status.clone());
         if ((status.prop("updateAvailable")).is_truthy()
             && (control("autoInstallUpdates").prop("checked")).is_truthy())
+            && !uses_release_download()
             && !(manual.is_truthy())
         {
             wait(install_update()).await?;
@@ -61,6 +70,13 @@ pub(super) fn install_update() -> Value {
             wait(check_updates(v(true))).await?;
         }
         if !((read!(latest_update_status).prop("updateAvailable")).is_truthy()) {
+            return Ok(NONE);
+        }
+        if uses_release_download() {
+            builtin("window").prop("location").invoke(
+                "assign",
+                &[v("https://github.com/Seno47/DotaStreamKit/releases/latest")],
+            );
             return Ok(NONE);
         }
         let result = wait(api(

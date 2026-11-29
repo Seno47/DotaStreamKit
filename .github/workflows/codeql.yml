@@ -46,6 +46,7 @@ jobs:
         with:
           languages: rust
           build-mode: none
+      - run: rustup update stable
       - run: cargo fmt --all -- --check
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: rustup target add wasm32-unknown-unknown

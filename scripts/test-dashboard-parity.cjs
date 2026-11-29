@@ -12,7 +12,7 @@ const oldScript = original('app.js');
 const clients = new Set();
 const config = require('../src/default-config.json');
 const state = require('../src/default-state.json');
-const snap = { config, state, version: '1.5.11', platform: 'win32', menuMmrOcrSupport: { supported: true, picker: 'windows' } };
+const snap = { config, state, version: require('../package.json').version, platform: 'win32', menuMmrOcrSupport: { supported: true, picker: 'windows' } };
 config.ui.language = 'en';
 state.startedAt = '2026-01-01T00:00:00Z';
 state.update = { ...state.update, currentVersion: snap.version, latestVersion: snap.version, checkedAt: state.startedAt };
@@ -147,6 +147,17 @@ function controls() {
       return {name:file.suggestedFilename(),data:JSON.parse(readFileSync(await file.path(),'utf8'))};
     }));
     assert.deepEqual(exports[1],exports[0],'Backup download');
+    for (const platform of ['linux','darwin']) {
+      snap.platform=platform;
+      state.update={...state.update,checkedAt:state.startedAt,updateAvailable:true, latestVersion:'9.0.0'};
+      const p=await browser.newPage();
+      await p.route('https://github.com/Seno47/DotaStreamKit/releases/latest',r=>r.fulfill({body:'release fixture'}));
+      await p.goto(base+'/new');
+      await p.waitForFunction(()=>document.getElementById('autoInstallUpdates').disabled && !document.getElementById('installUpdate').disabled);
+      assert.equal(await p.locator('#installUpdate').textContent(),'Открыть релиз');
+      await Promise.all([p.waitForURL('https://github.com/Seno47/DotaStreamKit/releases/latest'),p.locator('#installUpdate').dispatchEvent('click')]);
+      await p.close();
+    }
     assert.deepEqual(errors,[]);
     console.log('Dashboard parity passed in Russian and English across '+sections.length+' pages.');
   } catch (e) { if(errors.length) console.error(errors); throw e; }

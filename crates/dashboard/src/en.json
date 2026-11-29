@@ -7,6 +7,7 @@
   "supportDeveloper": "Support",
   "installedVersion": "Version",
   "updateAvailableInline": "available {version}",
+  "openRelease": "Open release",
   "installUpdateInline": "Install",
   "subtitle": "Local stream protection and Twitch Predictions automation.",
   "pageProtection": "Protection",

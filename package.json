@@ -1,6 +1,6 @@
 {
   "name": "dotastreamkit",
-  "version": "1.5.11",
+  "version": "1.6.0",
   "private": true,
   "description": "Local Dota 2 streamer toolkit with OBS anti-stream-sniping overlays and Twitch Channel Points Predictions automation.",
   "keywords": [
@@ -53,6 +53,6 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.6"
   }
 }
