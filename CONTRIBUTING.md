@@ -18,7 +18,7 @@ Requirements:
 - Node.js 20 or newer
 - npm
 - PowerShell for the bundled Windows helper scripts
-- Stable Rust, CMake and a C++ compiler. On Windows install the Visual Studio Desktop development with C++ workload including CMake. On Linux install the development packages for XCB, Xrandr, DBus, PipeWire, Wayland, EGL and Clang.
+- Stable Rust, CMake and a C++ compiler. On Windows install the Visual Studio Desktop development with C++ workload including CMake. On Linux install the development packages for XCB, Xrandr, DBus, PipeWire, Wayland, EGL, GBM and Clang.
 
 Install dependencies and start the local app:
 
