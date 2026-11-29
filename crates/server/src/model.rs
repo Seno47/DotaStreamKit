@@ -274,6 +274,8 @@ impl Model {
         let mut state = self.state.clone();
         if let Some(obj) = state.as_object_mut() {
             obj.remove("twitchToken");
+            obj.remove("pendingMatchHistory");
+            obj.remove("recentMatchResults");
         }
         state["streamerStats"] = summary::streamer(
             &state["streamerStats"],
@@ -524,6 +526,7 @@ impl Model {
         self.state["matchIntel"] = intel;
         let previous = self.state["gsi"].take();
         self.state["gsi"] = gsi;
+        crate::match_history::enqueue(self);
         crate::prediction_worker::observe(self, &previous);
         self.state["matchIntel"]["notablePlayers"] = json!(crate::ranks::notable(self));
         self.masks();

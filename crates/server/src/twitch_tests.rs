@@ -75,6 +75,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
             assert_eq!(headers["authorization"],"OAuth mock-access");
             Json(json!({"client_id":"fixture-client","user_id":"42","login":"caster","expires_in":3600,"scopes":twitch_auth::SCOPES}))
         }))
+        .route("/matches/125", get(|| async {Json(json!({"match_id":125,"start_time":1700000000,"duration":212,"radiant_win":true}))}))
         .route("/helix/predictions",get(list).post(create).merge(patch(finish)))
         .route("/helix/chat/messages",post(|Json(v):Json<Value>|async move{
             assert_eq!(v,json!({"message":"fixture ping","sender_id":"42","broadcaster_id":"42"}));Json(json!({"data":[{"is_sent":true}]}))
@@ -244,7 +245,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         "LOCKED"
     );
     app.change(|m| {
-        m.ingest(&json!({"map":{"game_state":"POST_GAME","win_team":"radiant","matchid":"123","clock_time":50},
+        m.ingest(&json!({"map":{"game_state":"POST_GAME","win_team":"radiant","matchid":"123","clock_time":50,"match_outcome":65},
             "player":{"activity":"playing","team_name":"radiant"}}));
         Ok(())
     })
@@ -309,6 +310,50 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         .unwrap();
     assert_eq!(f.item.lock().await["status"], "RESOLVED");
 
+    // A history-confirmed 3:32 win overrides the misleading scoreboard, even after leaving.
+    app.change(|m| {
+        m.config["predictions"]["selectedType"] = json!("win_loss");
+        m.ingest(
+            &json!({"map":{"game_state":"GAME_IN_PROGRESS","matchid":"125","clock_time":90},
+            "player":{"activity":"playing","team_name":"radiant"},"hero":{"id":14}}),
+        );
+        Ok(())
+    })
+    .await
+    .unwrap();
+    assert_eq!(
+        call(Method::POST, "/predictions")
+            .json(&json!({}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        200
+    );
+    app.change(|m| {
+        m.ingest(&json!({"map":{"game_state":"POST_GAME","matchid":"125","clock_time":212,"win_team":"dire"},
+            "player":{"activity":"playing","team_name":"radiant"}}));
+        m.ingest(&json!({"map":{"game_state":"INIT"},"player":{"activity":"menu"}}));
+        Ok(())
+    }).await.unwrap();
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
+    assert_eq!(f.item.lock().await["status"], "LOCKED");
+    assert_eq!(
+        app.model.lock().await.state["activePredictionMeta"]["historyStatus"],
+        "pending"
+    );
+    match_history::check(&app, &client, &fake, 125, 1_000).await;
+    assert_eq!(
+        app.model.lock().await.state["activePredictionMeta"]["historyStatus"],
+        "confirmed"
+    );
+    prediction_worker::tick(&app, &mut HashMap::new())
+        .await
+        .unwrap();
+    assert_eq!(f.item.lock().await["status"], "RESOLVED");
+
     *f.item.lock().await = json!({"id":"external","status":"ACTIVE"});
     app.change(|m|{
         let cfg=&mut m.config["spectatorPredictions"];cfg["autoCreate"]=json!(true);cfg["forceStreamOnline"]=json!(true);
@@ -316,7 +361,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
         Ok(())
     }).await.unwrap();
     prediction_worker::tick(&app, &mut attempts).await.unwrap();
-    assert_eq!(f.creates.load(Ordering::SeqCst), 3);
+    assert_eq!(f.creates.load(Ordering::SeqCst), 4);
     assert_eq!(
         app.model.lock().await.state["autoPredictionSuppressedKey"],
         "spectator:match:456"

@@ -10,7 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 tempfile = "3"
-zip = { version = "8", default-features = false, features = ["deflate"] }
+zip = { version = "9.9", default-features = false, features = ["deflate"] }
 
 [target.'cfg(windows)'.dependencies]
 runas = "1.2"

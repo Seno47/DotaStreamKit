@@ -45,7 +45,7 @@ pub fn stage(path: &Path, stage: &Path) -> io::Result<PathBuf> {
     }
     for i in 0..zip.len() {
         let entry = zip.by_index(i)?;
-        let rel = normal_member(entry.name())?;
+        let rel = normal_member(&entry.name()?)?;
         let out = stage.join(rel);
         if entry.is_symlink() {
             return Err(invalid("Unexpected symbolic link in Windows release"));

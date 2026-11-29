@@ -3,6 +3,7 @@
 mod assets;
 mod backup;
 mod dota;
+mod match_history;
 mod match_result;
 mod menu_ocr;
 mod model;
@@ -455,6 +456,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     tokio::spawn(menu_ocr::run(app.clone()));
     tokio::spawn(updates::startup(app.clone()));
     tokio::spawn(ranks::run(app.clone()));
+    tokio::spawn(match_history::run(app.clone()));
     tokio::spawn(prediction_worker::run(app.clone()));
     tokio::spawn(presence(app.clone()));
     tokio::spawn(twitch_routes::poll_stream(app.clone()));

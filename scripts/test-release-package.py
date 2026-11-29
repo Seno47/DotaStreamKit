@@ -80,7 +80,7 @@ def main():
             # A winner on the scoreboard must not award a 50-second game.
             request(base, "/api/protection", {"matchIntel":{"showStreamerStats":True}})
             request(base, "/gsi/dota2", {"auth":{"token":token},
-                "map":{"game_state":"POST_GAME","matchid":"847","clock_time":50,"win_team":"radiant"},
+                "map":{"game_state":"POST_GAME","matchid":"847","clock_time":50,"win_team":"radiant","match_outcome":65},
                 "player":{"activity":"playing","team_name":"radiant"}})
             state = json.loads(request(base, "/api/state"))["state"]
             assert state["gsi"]["lifecycleSeed"]["matchEvidence"]["unscored"] is True

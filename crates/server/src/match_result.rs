@@ -10,7 +10,7 @@ fn post_game(g: &Value) -> bool {
         .is_some_and(|s| s.ends_with("POST_GAME"))
 }
 
-fn reported_unscored(map: &Value) -> bool {
+pub(crate) fn reported_unscored(map: &Value) -> bool {
     let outcome = &map["match_outcome"];
     // Dota's EMatchOutcome NotScored variants, when supplied by the feed.
     let code = outcome.as_i64().or_else(|| outcome.as_str()?.parse().ok());
@@ -57,16 +57,15 @@ pub fn observe(previous: &Value, g: &mut Value, packet: &Value, history: &Value)
     let unscored = recorded(history, &id) == Some("unscored")
         || old["unscored"] == true
         || reported_unscored(&packet["map"])
-        || (ended && packet["map"]["is_scored"] == false)
-        || (ended && clock.is_some() && peak.is_some_and(|n| n < MIN_GAME_SECONDS));
+        || (ended && packet["map"]["is_scored"] == false);
+    let short = ended && peak.is_some_and(|n| n < MIN_GAME_SECONDS);
     let activity = g["playerActivity"].as_str();
     let own_team = match activity {
         Some("playing") => g["playerTeam"].as_str().or_else(|| old["ownTeam"].as_str()),
         None if ended => old["ownTeam"].as_str(),
         _ => None,
     };
-    let evidence =
-        json!({"id":id,"context":context,"peakClock":peak,"unscored":unscored,"ownTeam":own_team});
+    let evidence = json!({"id":id,"context":context,"peakClock":peak,"unscored":unscored,"short":short,"ownTeam":own_team});
     if ended
         && g["playerTeam"].is_null()
         && let Some(team) = own_team
@@ -101,6 +100,10 @@ pub fn remember(history: &mut Value, id: &Value, result: &str) {
     if entries.len() > 128 {
         entries.remove(0);
     }
+}
+
+pub fn short(g: &Value) -> bool {
+    g["lifecycleSeed"]["matchEvidence"]["short"] == true
 }
 
 pub fn unscored(g: &Value) -> bool {
@@ -147,7 +150,9 @@ mod tests {
         m.config["protection"]["matchIntel"]["showStreamerStats"] = json!(true);
         m.config["protection"]["matchIntel"]["streamerMmr"] = json!(2000);
         m.ingest(&packet("11", "GAME_IN_PROGRESS", json!(299)));
-        m.ingest(&packet("11", "POST_GAME", json!(299)));
+        let mut abandoned = packet("11", "POST_GAME", json!(299));
+        abandoned["map"]["match_outcome"] = json!(65);
+        m.ingest(&abandoned);
         assert!(unscored(&m.state["gsi"]));
         assert_eq!(m.state["streamerStats"]["wins"], 0);
         assert_eq!(
