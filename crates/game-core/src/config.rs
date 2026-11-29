@@ -135,6 +135,7 @@ pub fn section(name: &str, v: &mut Value, defaults: &Value, windows: bool, ms: u
         "predictions" | "spectatorPredictions" => {
             crate::prediction_settings::normalize(v, defaults, ms)
         }
+        "protectionGeometry" => crate::legacy_geometry::migrate(v, defaults),
         "ui" => {
             choice(v, "language", &["auto", "ru", "en"]);
             choice(v, "predictionTemplateLanguage", &["", "ru", "en"]);

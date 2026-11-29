@@ -34,6 +34,8 @@ try {
     try { $state = Invoke-RestMethod "$url/api/state" -TimeoutSec 1 } catch { Start-Sleep -Milliseconds 200 }
   } until ($state -or (Get-Date) -ge $deadline)
   if (!$state) { throw 'The packaged server did not become ready.' }
+  $expectedChild=(Join-Path $folder 'runtime/dota-server.exe')
+  if (!(Get-CimInstance Win32_Process -Filter ("ParentProcessId=" + $launcher.Id) | Where-Object ExecutablePath -eq $expectedChild)) {throw 'Launcher did not start the native Rust server.'}
   $overlay = Invoke-WebRequest -UseBasicParsing "$url/overlay.html"
   if ($overlay.StatusCode -ne 200) { throw 'The packaged OBS overlay is unavailable.' }
   $packet = @{ auth = @{token=$token}; map = @{game_state='DOTA_GAMERULES_STATE_GAME_IN_PROGRESS';matchid='847'}; hero = @{id=14} } | ConvertTo-Json
@@ -68,7 +70,7 @@ public static class DotaLauncherSmokeWindow {
 } finally {
   if ($launcher -and !$launcher.HasExited) {
     Get-CimInstance Win32_Process -Filter ("ParentProcessId=" + $launcher.Id) | Where-Object {
-      $_.ExecutablePath -eq (Join-Path $folder 'runtime/node.exe')
+      $_.ExecutablePath -eq (Join-Path $folder 'runtime/dota-server.exe')
     } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
     $launcher.Kill()
     $launcher.WaitForExit()

@@ -3,9 +3,12 @@
 mod assets;
 mod backup;
 mod dota;
+mod menu_ocr;
 mod model;
+mod paths;
 mod prediction_worker;
 mod ranks;
+mod screen;
 mod security;
 mod store;
 mod transaction;
@@ -53,6 +56,7 @@ fn now() -> String {
 struct App {
     port: u16,
     assets: Arc<Mutex<()>>,
+    picker: Arc<Mutex<()>>,
     rank_work: Arc<tokio::sync::Notify>,
     prediction_work: Arc<tokio::sync::Notify>,
     auth: Arc<twitch_auth::Auth>,
@@ -290,6 +294,10 @@ async fn mutate(State(app): State<App>, req: Request) -> Response {
             let mut found = target.describe();
             found["ok"] = json!(true);
             found["cfgPath"] = json!(file);
+            next.event(
+                "system",
+                format!("Dota GSI config installed: {}", file.display()),
+            );
             reply = Some(found);
         }
         "/gsi/dota2" => {
@@ -360,22 +368,44 @@ async fn mutate(State(app): State<App>, req: Request) -> Response {
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut preview = false;
+    for arg in env::args().skip(1) {
+        match arg.as_str() {
+            "--preview" => preview = true,
+            "-V" | "--version" => {
+                println!("DotaStreamKit {}", env!("CARGO_PKG_VERSION"));
+                return Ok(());
+            }
+            "-h" | "--help" => {
+                println!(
+                    "DotaStreamKit [--preview]\nPORT and DOTASTREAMKIT_DATA_DIR override the listener port and data directory."
+                );
+                return Ok(());
+            }
+            _ => return Err(format!("Unknown argument {arg}").into()),
+        }
+    }
     let port = env::var("PORT")
         .ok()
         .map(|s| s.parse())
         .transpose()?
-        .unwrap_or(37273u16);
-    let app_root = env::var_os("DOTASTREAMKIT_APP_ROOT")
-        .map(PathBuf::from)
-        .unwrap_or(env::current_dir()?);
-    let dir = env::var_os("DOTASTREAMKIT_DATA_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| app_root.join("output/native-preview"));
+        .unwrap_or(if preview { 37274u16 } else { 37273u16 });
+    let app_root = paths::root()?;
+    let dir = paths::data(&app_root, preview);
     let _guard =
         store::Instance::acquire(&dir, port).map_err(|e| io::Error::other(e.to_string()))?;
     transaction::recover(&dir)?;
+    if !preview
+        && env::var("DOTASTREAMKIT_LAUNCHER").as_deref() == Ok("1")
+        && env::var("DOTASTREAMKIT_SKIP_LEGACY_DATA").as_deref() != Ok("1")
+    {
+        paths::import_previous(&app_root, &dir)?;
+    }
     let password = env::var("DOTASTREAMKIT_SERVER_PASSWORD").unwrap_or_default();
     let model = Model::load(&dir, port, &password)?;
+    if let Err(e) = dota::refresh_installed(&model.config, port) {
+        eprintln!("Could not refresh installed Dota GSI config: {e}");
+    }
     let addr = if model.network {
         Ipv4Addr::UNSPECIFIED
     } else {
@@ -404,6 +434,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = App {
         port,
         assets: Arc::new(Mutex::new(())),
+        picker: Arc::new(Mutex::new(())),
         rank_work: Arc::new(tokio::sync::Notify::new()),
         prediction_work: Arc::new(tokio::sync::Notify::new()),
         auth: Arc::new(twitch_auth::Auth::new(twitch_http::Twitch::new()?)),
@@ -412,6 +443,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         events: feed,
         public,
     };
+    tokio::spawn(menu_ocr::run(app.clone()));
     tokio::spawn(updates::startup(app.clone()));
     tokio::spawn(ranks::run(app.clone()));
     tokio::spawn(prediction_worker::run(app.clone()));
@@ -435,6 +467,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "/api/twitch/predictions/{id}/{action}",
             post(twitch_predictions::end),
         )
+        .route("/api/menu-mmr-ocr/pick-region", post(screen::picker))
         .route("/api/updates/check", get(updates::check_api))
         .route("/api/updates/install", post(updates::install))
         .route("/api/backup/export", get(backup::export))
@@ -457,11 +490,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ] {
         router = router.route(path, post(mutate));
     }
+    let listener = tokio::net::TcpListener::bind((addr, port)).await?;
+    app.change(|m| {
+        m.event(
+            "system",
+            format!("DotaStreamKit started on http://localhost:{port}"),
+        );
+        Ok(())
+    })
+    .await?;
     let routes = router
         .fallback(get(static_file))
         .with_state(app)
         .layer(middleware::from_fn_with_state(policy, security::enforce));
-    let listener = tokio::net::TcpListener::bind((addr, port)).await?;
     println!("DotaStreamKit listening on {}", listener.local_addr()?);
     axum::serve(
         listener,

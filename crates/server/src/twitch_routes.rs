@@ -68,6 +68,11 @@ pub async fn chat(State(app): State<App>, Json(body): Json<Value>) -> Result<Res
                 .unwrap_or("Twitch did not send the chat message"),
         ));
     }
+    app.change(|m| {
+        m.event("twitch", format!("Chat message sent: {text}"));
+        Ok(())
+    })
+    .await?;
     Ok(response(result))
 }
 pub async fn lookup(app: &App, login: &str) -> Result<Value> {

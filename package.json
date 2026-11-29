@@ -24,9 +24,10 @@
   },
   "type": "module",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node scripts/start-native.js",
+    "start:legacy": "node src/server.js",
     "stop": "powershell -ExecutionPolicy Bypass -File scripts/stop.ps1",
-    "check": "node --check src/server.js",
+    "check": "cargo check --locked --workspace",
     "build:rust-core": "node scripts/build-rust-core.js",
     "test:rust-parity": "node scripts/test-rust-parity.js",
     "test:draft-phase": "node scripts/test-draft-phase.js",
@@ -45,8 +46,8 @@
     "install:gsi": "powershell -ExecutionPolicy Bypass -File scripts/install-gsi.ps1",
     "build:win": "powershell -ExecutionPolicy Bypass -File scripts/build-windows-release.ps1",
     "build:win:installer": "powershell -ExecutionPolicy Bypass -File scripts/build-windows-installer.ps1",
-    "build:linux": "powershell -ExecutionPolicy Bypass -File scripts/build-linux-release.ps1",
-    "build:mac": "powershell -ExecutionPolicy Bypass -File scripts/build-macos-release.ps1"
+    "build:linux": "pwsh -File scripts/build-linux-release.ps1",
+    "build:mac": "pwsh -File scripts/build-macos-release.ps1"
   },
   "engines": {
     "node": ">=20.9.0"

@@ -1,0 +1,68 @@
+name: Native packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, codex/rust-migration]
+    paths:
+      - 'Cargo*'
+      - '.cargo/**'
+      - 'crates/server/**'
+      - 'crates/game-core/**'
+      - 'scripts/build-*-release.ps1'
+      - '.github/workflows/native-packages.yml'
+  pull_request:
+    branches: [master]
+    paths: ['crates/server/**', 'Cargo*', 'scripts/build-*-release.ps1']
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: linux-x64 }
+          - { runner: macos-15, arch: darwin-arm64 }
+          - { runner: macos-15-intel, arch: darwin-x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup update stable
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libclang-dev libxcb1-dev libxrandr-dev libdbus-1-dev libpipewire-0.3-dev libwayland-dev libegl-dev
+      - name: Build portable archive
+        shell: pwsh
+        run: ./scripts/build-unix-release.ps1 -Configuration '${{ matrix.arch }}'
+      - name: Start the extracted binary outside the application directory
+        shell: bash
+        env:
+          DOTASTREAMKIT_SKIP_UPDATE_CHECK: '1'
+          DOTASTREAMKIT_SKIP_RANK_LOOKUPS: '1'
+        run: |
+          set -euo pipefail
+          folder="$(mktemp -d)"
+          tar -xzf dist/*-${{ matrix.arch }}.tar.gz -C "$folder"
+          binary="$(find "$folder" -type f -name DotaStreamKit)"
+          "$binary" --version
+          cd "$RUNNER_TEMP"
+          PORT=39273 DOTASTREAMKIT_DATA_DIR="$folder/test-data" "$binary" >"$folder/server.log" 2>&1 &
+          child=$!
+          trap 'kill "$child" 2>/dev/null || true' EXIT
+          for _ in {1..40}; do
+            if curl -fsS http://127.0.0.1:39273/api/state -o "$folder/state.json"; then break; fi
+            if ! kill -0 "$child"; then cat "$folder/server.log"; exit 1; fi
+            sleep 1
+          done
+          test -s "$folder/state.json"
+          curl -fsS http://127.0.0.1:39273/overlay.html -o /dev/null
+          curl -fsS http://127.0.0.1:39273/wasm/dota_dashboard_bg.wasm -o /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DotaStreamKit-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          retention-days: 7

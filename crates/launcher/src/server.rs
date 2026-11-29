@@ -85,22 +85,21 @@ impl Server {
         deliver: impl Fn(Message) + Send + Clone + 'static,
     ) -> io::Result<Self> {
         let app = root.join("app");
-        let script = app.join("src/server.js");
-        fs::metadata(&script)?;
-        let mut command = Command::new(root.join("runtime/node.exe"));
+        let server = root.join("runtime/dota-server.exe");
+        fs::metadata(&server)?;
+        let mut command = Command::new(server);
         command
-            .arg(&script)
-            .current_dir(app)
+            .env("DOTASTREAMKIT_APP_ROOT", &app)
+            .current_dir(&app)
             .env("DOTASTREAMKIT_LAUNCHER", "1")
             .env("DOTASTREAMKIT_LAUNCHER_PID", std::process::id().to_string())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .stdin(Stdio::null())
             .creation_flags(0x08000000);
-        if let Some(path) = data_dir(root) {
-            deliver(Message::Log(format!("Data: {}", path.display())));
-            command.env("DOTASTREAMKIT_DATA_DIR", path);
-        }
+        let path = data_dir(root).unwrap_or_else(|| app.join("data"));
+        deliver(Message::Log(format!("Data: {}", path.display())));
+        command.env("DOTASTREAMKIT_DATA_DIR", path);
         let mut child = command.spawn()?;
         if let Some(stdout) = child.stdout.take() {
             read_log(stdout, deliver.clone());

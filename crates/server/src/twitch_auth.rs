@@ -360,6 +360,7 @@ pub async fn logout(State(app): State<App>, body: Option<Json<Value>>) -> Result
                 "Resolve or cancel the active prediction before logging out of Twitch",
             ));
         }
+        m.event("twitch", "Logged out");
         m.token = json!({});
         m.auth_error = None;
         m.stream = Value::Null;

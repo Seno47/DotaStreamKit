@@ -18,7 +18,7 @@ Requirements:
 - Node.js 20 or newer
 - npm
 - PowerShell for the bundled Windows helper scripts
-- Stable Rust and the Windows MSVC build tools to build the Windows launcher and updater
+- Stable Rust, CMake and a C++ compiler. On Windows install the Visual Studio Desktop development with C++ workload including CMake. On Linux install the development packages for XCB, Xrandr, DBus, PipeWire, Wayland, EGL and Clang.
 
 Install dependencies and start the local app:
 
@@ -53,9 +53,9 @@ cargo test --locked --workspace
 npm run test:rust-parity
 ```
 
-Run the native HTTP preview from the repository root with `cargo run --locked -p dota-server`. It listens on port 37273 and stores its settings separately under `output/native-preview`. Set `PORT` to use another port. The preview serves the dashboard and OBS files, handles Dota GSI, streamer statistics, screenshot uploads, configuration backups, Twitch OAuth, chat and manual predictions. The Rust Twitch tests use a loopback OAuth and Helix fixture. The full desktop application still starts with `npm start`.
+Start the native server from a checkout with `cargo run --locked -p dota-server` or `npm start`. It listens on port 37273 and reads `data/`. For isolated testing use `cargo run --locked -p dota-server -- --preview` on port 37274 with `output/native-preview/`. Both accept `PORT` and `DOTASTREAMKIT_DATA_DIR`. The native server includes English and Russian OCR models and uses system screen capture. A first build needs network access for Tesseract, Leptonica and language data. Windows archives contain the Rust launcher, updater and server. Build Linux and macOS archives on the matching architecture with the corresponding release script under PowerShell 7. The original Node host is available with `npm run start:legacy` for compatibility tests.
 
-The HTTP contract tests can exercise either host. To run them against Rust on Windows:
+The HTTP contract tests use the native debug binary by default. Use `DOTASTREAMKIT_TEST_LEGACY=1` for the Node reference. To run them against Rust on Windows:
 
 ```powershell
 cargo build --locked -p dota-server

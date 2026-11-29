@@ -90,6 +90,10 @@ impl Model {
         defaults["twitch"]["redirectUri"] =
             json!(format!("http://localhost:{port}/auth/twitch/callback"));
         let mut config = store::load(&cfg_file, &defaults)?;
+        dota_game_core::legacy_geometry::migrate(
+            &mut config["protection"],
+            &defaults["protection"],
+        );
         normalize_config(&mut config, &defaults);
         if !valid_token(&config["dota"]["gsiToken"]) {
             config["dota"]["gsiToken"] = json!(token()?);
@@ -184,6 +188,15 @@ impl Model {
         model.masks();
         Ok(model)
     }
+    pub fn event(&mut self, kind: &str, message: impl Into<String>) {
+        if let Some(events) = self.state["events"].as_array_mut() {
+            events.insert(
+                0,
+                json!({"at":now(),"type":kind,"message":message.into(),"data":null}),
+            );
+            events.truncate(200);
+        }
+    }
     pub fn guard_twitch_changes(&mut self, old: &Self) -> io::Result<()> {
         let before = &old.config["twitch"];
         let next = &mut self.config["twitch"];
@@ -271,7 +284,7 @@ impl Model {
             events.truncate(50);
         }
         json!({"version":env!("CARGO_PKG_VERSION"),"platform":if cfg!(windows){"win32"}else if cfg!(target_os="macos"){"darwin"}else{"linux"},
-            "serverNetworkingEnabled":self.network,"menuMmrOcrSupport":{"supported":false,"picker":"manual","reason":"Native screen capture is unavailable in this build"},
+            "serverNetworkingEnabled":self.network,"menuMmrOcrSupport":crate::screen::support(),
             "config":redact(&self.config),"state":state})
     }
     pub fn presence(&mut self, running: bool) -> bool {

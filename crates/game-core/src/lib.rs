@@ -12,6 +12,7 @@ pub mod gsi;
 pub mod heroes;
 pub mod intel;
 mod json;
+pub mod legacy_geometry;
 pub mod ocr;
 pub mod players;
 pub mod prediction;

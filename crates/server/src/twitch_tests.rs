@@ -85,6 +85,7 @@ async fn sign_in_refresh_chat_prediction_and_logout() {
     let app = App {
         port: 37273,
         assets: Arc::new(Mutex::new(())),
+        picker: Arc::new(Mutex::new(())),
         rank_work: Arc::new(tokio::sync::Notify::new()),
         prediction_work: Arc::new(tokio::sync::Notify::new()),
         public: dir.path().into(),

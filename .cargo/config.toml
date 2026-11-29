@@ -1,0 +1,4 @@
+[env]
+# Release binaries carry both languages used by the Dota menu reader.
+TESSERACT_EMBED_LANGUAGES = "eng,rus"
+CMAKE_TOOLCHAIN_FILE = { value = ".cargo/cmake-tessdata.cmake", relative = true }

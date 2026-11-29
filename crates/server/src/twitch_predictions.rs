@@ -244,6 +244,10 @@ pub async fn create_locked(
     let (created, stale) = app
         .change(|m| {
             record(m, item, &meta, &matched);
+            m.event(
+                "twitch",
+                format!("Prediction created: {}", s(item, "title")),
+            );
             m.state["predictionCancelCandidate"] = Value::Null;
             let stale = automatic.is_some()
                 && (!compatible_key(&key, &m.state["gsi"], profile)
@@ -315,6 +319,7 @@ pub async fn end_locked(app: &App, id: &str, status: &str, win: &str) -> Result<
             if m.state["activePrediction"]["id"] == id {
                 let meta = m.state["activePredictionMeta"].clone();
                 let mid = m.state["activePredictionMatchId"].clone();
+                m.event("twitch", format!("Prediction {}", status.to_lowercase()));
                 if active_state(item) {
                     record(m, item, &meta, &mid);
                 } else {

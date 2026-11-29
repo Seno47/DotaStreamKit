@@ -422,7 +422,7 @@ npm run stop
 npm start
 ```
 
-Игровые правила, OBS-оверлей и часть панели управления собираются из Rust в WebAssembly. Для отдельного запуска нативного HTTP-сервера из корня репозитория используйте `cargo run --locked -p dota-server`. По умолчанию он хранит данные в `output/native-preview`. Для обычного запуска готовые модули уже есть в репозитории. Сборка Windows-лаунчера и обновлятора требует Rust и инструментов MSVC. [Сборка и проверка модулей](CONTRIBUTING.md#rust-development).
+Сервер, Windows-лаунчер и обновлятор работают на Rust. Для запуска из исходников установите Rust, CMake и компилятор C++, затем выполните `cargo run --locked -p dota-server`. Сервер откроет порт 37273 и прочитает папку `data/`. Для тестов добавьте `-- --preview` — это порт 37274 и отдельная папка `output/native-preview/`. В готовой сборке для Windows всё уже есть. OBS-оверлей и часть панели управления используют WebAssembly. [Сборка и проверка](CONTRIBUTING.md#rust-development).
 
 
 В релизной сборке просто закрой старое окно/процесс DotaStreamKit и запусти заново.
@@ -817,7 +817,7 @@ npm run stop
 npm start
 ```
 
-The game rules, OBS overlay and part of the dashboard compile from Rust to WebAssembly. Run the native HTTP preview from the repository root with `cargo run --locked -p dota-server`. Its default data directory is `output/native-preview`. The repository includes the modules for normal startup. Building the Windows launcher and updater requires Rust and the MSVC build tools. [Rust build and test commands](CONTRIBUTING.md#rust-development).
+The server, Windows launcher and updater run on Rust. To start from source, install Rust, CMake and a C++ compiler, then run `cargo run --locked -p dota-server`. It listens on port 37273 and reads `data/`. Add `-- --preview` to use port 37274 and a separate `output/native-preview/` directory. The packaged Windows application includes the compiled binaries. The OBS overlay and parts of the dashboard run in WebAssembly. [Build instructions](CONTRIBUTING.md#rust-development).
 
 
 For release builds, close the old DotaStreamKit process and start it again.

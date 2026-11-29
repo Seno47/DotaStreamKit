@@ -24,17 +24,40 @@ impl Target {
     pub fn install(&self, token: &str, port: u16) -> io::Result<PathBuf> {
         fs::create_dir_all(&self.cfg)?;
         let path = self.cfg.join("gamestate_integration_dotastreamkit.cfg");
-        let template = include_str!("dota-gsi.cfg");
-        store::atomic(
-            &path,
-            template
-                .replace("{port}", &port.to_string())
-                .replace("{token}", token)
-                .as_bytes(),
-        )?;
+        write_gsi(&path, token, port)?;
         Ok(path)
     }
 }
+fn write_gsi(path: &Path, token: &str, port: u16) -> io::Result<()> {
+    let contents = include_str!("dota-gsi.cfg")
+        .replace("{port}", &port.to_string())
+        .replace("{token}", token);
+    if fs::read(path).ok().as_deref() != Some(contents.as_bytes()) {
+        store::atomic(path, contents.as_bytes())?;
+    }
+    Ok(())
+}
+
+pub fn refresh_installed(config: &Value, port: u16) -> io::Result<()> {
+    let Some(dir) = config["dota"]["cfgDir"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+    else {
+        return Ok(());
+    };
+    let Some(token) = config["dota"]["gsiToken"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+    else {
+        return Ok(());
+    };
+    let path = Path::new(dir).join("gamestate_integration_dotastreamkit.cfg");
+    if path.is_file() {
+        write_gsi(&path, token, port)?;
+    }
+    Ok(())
+}
+
 fn resolve(p: &Path, source: &str) -> Option<Target> {
     let candidates = [
         (p.to_owned(), p.join("game/dota/cfg/gamestate_integration")),
@@ -183,5 +206,22 @@ pub fn running() -> bool {
             .args(["-x", "dota2"])
             .output()
             .is_ok_and(|out| out.status.success())
+    }
+}
+
+#[cfg(test)]
+mod refresh_tests {
+    use super::*;
+    #[test]
+    fn existing_installation_follows_port_and_token_change() {
+        let tmp = tempfile::tempdir().unwrap();
+        let cfg = json!({"dota":{"cfgDir":tmp.path(),"gsiToken":"fixture"}});
+        let f = tmp.path().join("gamestate_integration_dotastreamkit.cfg");
+        refresh_installed(&cfg, 2999).unwrap();
+        assert!(!f.exists());
+        fs::write(&f, "old").unwrap();
+        refresh_installed(&cfg, 2999).unwrap();
+        let s = fs::read_to_string(f).unwrap();
+        assert!(s.contains(":2999/gsi/dota2") && s.contains("fixture"));
     }
 }

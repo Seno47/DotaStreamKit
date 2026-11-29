@@ -60,16 +60,20 @@ function controls() {
     await Promise.all(pages.map(async (p,i) => {
       p.on('pageerror', e=>errors.push(i+' '+e.message));
       await p.route(/^https:\/\//, route=>route.abort());
+      await p.clock.setFixedTime(new Date('2026-01-01T12:00:00Z'));
       await p.goto(base + (i ? '/new' : '/old'));
     }));
     await Promise.all(pages.map(p=>p.waitForFunction(()=>document.querySelector('#assetStatus').textContent.includes('/10'))));
     const sections = await pages[0].locator('[data-page-target]').evaluateAll(tabs=>tabs.map(t=>t.dataset.pageTarget));
     for (const language of ['en','ru']) {
+      const time = language === 'en' ? '2026-01-01T12:01:00Z' : '2026-01-01T12:02:00Z';
+      await Promise.all(pages.map(p=>p.clock.setFixedTime(new Date(time))));
       config.ui.language=language;
       state.gsi.connected=language === 'ru';
       state.twitch={authenticated:language==='en',broadcasterLogin:'fixture',isLive:true};
       for (const client of clients) client.write(frame());
       await Promise.all(pages.map(p=>p.waitForFunction(lang=>document.documentElement.lang === lang && (document.querySelector('#twitchStatus').textContent.includes('fixture') === (lang === 'en')),language)));
+      await Promise.all(pages.map(p=>p.waitForFunction(lang=>document.querySelector('#assetStatus').textContent.startsWith(lang==='en'?'Slots:':'Слоты:'),language)));
       for (const section of sections) {
         await Promise.all(pages.map(async p=>{
           await p.locator('[data-page-target="'+section+'"]').click();
@@ -79,6 +83,21 @@ function controls() {
         assert.equal(current.length,old.length,language+' '+section+' DOM size');
         for (let i=0;i<old.length;i++) assert.deepEqual(current[i],old[i],language+' '+section+' element '+i);
       }
+    }
+    for (const [id, value] of [
+      ['autoDraft', false], ['rankDisplayMinutes', '29'], ['showPlayerFlags', true],
+      ['spectatorRankDisplayMinutes', '31'], ['spectatorGameLabelTemplate', 'Game {game_id}'],
+      ['streamerMmrGoalBarHeight', '17'], ['streamerMmrGoalStartSuffix', ' pts']
+    ]) {
+      const payloads = await Promise.all(pages.map(async page => {
+        const request = page.waitForRequest(r=>r.method()==='POST' && r.url().endsWith('/api/protection'));
+        await page.locator('#'+id).evaluate((control, val)=>{
+          if (typeof val==='boolean') control.checked=val; else control.value=val;
+          control.dispatchEvent(new Event('change',{bubbles:true}));
+        }, value);
+        return (await request).postDataJSON();
+      }));
+      assert.deepEqual(payloads[1],payloads[0],'Saved dashboard setting '+id);
     }
     assert.deepEqual(errors,[]);
     console.log('Dashboard parity passed in Russian and English across '+sections.length+' pages.');

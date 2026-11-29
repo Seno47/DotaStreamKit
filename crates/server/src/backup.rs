@@ -202,6 +202,11 @@ pub async fn import(State(app): State<App>, req: Request) -> Response {
         eprintln!("Import failed: {e}");
         return error(StatusCode::INTERNAL_SERVER_ERROR, "Could not save backup");
     }
+    if imported.contains(&"dota")
+        && let Err(e) = crate::dota::refresh_installed(&candidate.config, app.port)
+    {
+        eprintln!("Could not refresh installed Dota GSI config: {e}");
+    }
     let snapshot = candidate.snapshot();
     *model = candidate;
     app.events.send_replace(Arc::from(snapshot.to_string()));

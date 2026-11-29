@@ -1041,80 +1041,20 @@ function render(data) {
       : t('twitchDisconnected');
   els.twitchStatus.className = `pill ${state.twitch.authenticated && !state.twitch.needsReconnect ? 'ok' : 'bad'}`;
 
-  els.autoDraft.checked = config.protection.autoDraft;
-  els.autoMinimap.checked = config.protection.autoMinimap;
-  els.autoQueue.checked = config.protection.autoQueue;
-  els.minimapSize.value = config.protection.minimapSize || 'normal';
-  els.minimapSide.value = config.protection.minimapSide || 'left';
-  els.minimapStyle.value = config.protection.minimapStyle || 'realistic';
-  els.queueAutoMode.value = config.protection.queueAutoMode || 'menu_search';
-  els.draftHideMode.value = config.protection.draftHideMode || 'all';
-  els.queueMode.value = config.protection.queueMode || 'partial';
+  dashboard.write_settings('protection', JSON.stringify(config.protection));
   const matchIntel = applyPendingStreamerGoalMatchIntel(config.protection.matchIntel || {});
-  els.matchIntelEnabled.checked = matchIntel.enabled !== false;
-  els.showPlayerRanks.checked = matchIntel.showPlayerRanks !== false;
-  els.showPlayerFlags.checked = matchIntel.showPlayerFlags === true;
-  els.showAegisTimer.checked = matchIntel.showAegisTimer !== false && matchIntel.showAegisRoshan !== false;
-  els.showRoshanTimer.checked = matchIntel.showRoshanTimer !== false && matchIntel.showAegisRoshan !== false;
-  els.rankDisplayMode.value = matchIntel.rankDisplayMode || 'minutes';
-  setInputValue(els.rankDisplayMinutes, matchIntel.rankDisplayMinutes || 12);
-  els.showStreamerStats.checked = matchIntel.showStreamerStats === true;
-  els.showStreamerRankMedal.checked = matchIntel.showStreamerRankMedal !== false;
-  els.showStreamerMmr.checked = matchIntel.showStreamerMmr !== false;
-  els.showStreamerWinLoss.checked = matchIntel.showStreamerWinLoss !== false;
+  dashboard.write_settings('intel', JSON.stringify(matchIntel));
   const legacyWinLossPosition = normalizeStreamerWinLossPosition(matchIntel.streamerWinLossPosition, 'left');
   els.streamerWinLossMenuPosition.value = normalizeStreamerWinLossPosition(matchIntel.streamerWinLossMenuPosition, legacyWinLossPosition);
   els.streamerWinLossGamePosition.value = normalizeStreamerWinLossPosition(matchIntel.streamerWinLossGamePosition, legacyWinLossPosition);
-  els.hideStreamerStatsDuringDraft.checked = matchIntel.hideStreamerStatsDuringDraft !== false;
-  els.showStreamerMmrGoal.checked = matchIntel.showStreamerMmrGoal !== false;
-  els.showStreamerMmrGoalInMenu.checked = matchIntel.showStreamerMmrGoalInMenu !== false;
-  els.showStreamerMmrGoalDuringDraft.checked = matchIntel.showStreamerMmrGoalDuringDraft !== false;
-  els.showStreamerMmrGoalInGame.checked = matchIntel.showStreamerMmrGoalInGame !== false;
-  els.showStreamerMmrGoalProgress.checked = matchIntel.showStreamerMmrGoalProgress !== false;
-  els.showStreamerMmrGoalBackground.checked = matchIntel.showStreamerMmrGoalBackground !== false;
-  els.showStreamerMmrGoalCurrent.checked = matchIntel.showStreamerMmrGoalCurrent !== false;
-  els.showStreamerMmrGoalStart.checked = matchIntel.showStreamerMmrGoalStart === true;
-  els.showStreamerMmrGoalTarget.checked = matchIntel.showStreamerMmrGoalTarget !== false;
-  els.showStreamerMmrGoalDelta.checked = matchIntel.showStreamerMmrGoalDelta !== false;
-  els.showStreamerMmrGoalRecord.checked = matchIntel.showStreamerMmrGoalRecord !== false;
-  els.showStreamerMmrGoalWinRate.checked = matchIntel.showStreamerMmrGoalWinRate !== false;
-  els.showStreamerMmrGoalEta.checked = matchIntel.showStreamerMmrGoalEta !== false;
   const goalStyle = streamerMmrGoalStyleFromSettings(matchIntel);
-  els.streamerMmrGoalTemplate.value = goalStyle.template;
-  els.streamerMmrGoalFillStart.value = goalStyle.fillStart;
-  els.streamerMmrGoalFillEnd.value = goalStyle.fillEnd;
-  els.streamerMmrGoalTrack.value = goalStyle.track;
-  els.streamerMmrGoalAccent.value = goalStyle.accent;
-  els.streamerMmrGoalText.value = goalStyle.text;
-  setInputValue(els.streamerMmrGoalBarHeight, goalStyle.barHeight);
-  setInputValue(els.streamerMmrGoalBarRadius, goalStyle.barRadius);
-  setInputValue(els.streamerMmrGoalGlow, goalStyle.glow);
-  setInputValue(els.streamerMmrGoalAnimationSpeed, goalStyle.animationSpeed);
-  setInputValue(els.streamerMmrGoalPaddingTop, goalStyle.paddingTop);
-  setInputValue(els.streamerMmrGoalPaddingRight, goalStyle.paddingRight);
-  setInputValue(els.streamerMmrGoalPaddingBottom, goalStyle.paddingBottom);
-  setInputValue(els.streamerMmrGoalPaddingLeft, goalStyle.paddingLeft);
-  els.streamerMmrGoalAnimated.checked = goalStyle.animated;
-  setInputValue(els.streamerMmrGoalStartPrefix, goalStyle.startPrefix);
-  setInputValue(els.streamerMmrGoalStartSuffix, goalStyle.startSuffix);
-  setInputValue(els.streamerMmrGoalCurrentPrefix, goalStyle.currentPrefix);
-  setInputValue(els.streamerMmrGoalCurrentSuffix, goalStyle.currentSuffix);
-  setInputValue(els.streamerMmrGoalTargetPrefix, goalStyle.targetPrefix);
-  setInputValue(els.streamerMmrGoalTargetSuffix, goalStyle.targetSuffix);
-  setInputValue(els.streamerMmrGoalDeltaPrefix, goalStyle.deltaPrefix);
-  setInputValue(els.streamerMmrGoalDeltaSuffix, goalStyle.deltaSuffix);
-  setInputValue(els.streamerMmrGoalCustomCss, goalStyle.customCss);
+  dashboard.write_settings('style', JSON.stringify(goalStyle));
   updateStreamerGoalStyleOutputs();
-  els.streamerMedalSource.value = matchIntel.streamerMedalSource || 'auto';
   const settingsAccountId = syncStreamerSettingsAccount(matchIntel.streamerAccounts || [], state.streamerStats || {});
   setInputValue(els.streamerMmr, streamerMmrForSettingsAccount(matchIntel, settingsAccountId));
   setInputValue(els.streamerGoalMmr, streamerGoalMmrForSettingsAccount(matchIntel, settingsAccountId));
   setInputValue(els.streamerGoalStartMmr, streamerGoalStartMmrForSettingsAccount(matchIntel, settingsAccountId));
-  els.autoUpdateStreamerMmr.checked = matchIntel.autoUpdateStreamerMmr !== false;
-  if (els.menuMmrOcrEnabled) els.menuMmrOcrEnabled.checked = matchIntel.menuMmrOcrEnabled === true;
   updateMenuMmrOcrUi(matchIntel, state.menuMmrOcr || null, data.menuMmrOcrSupport || null);
-  setInputValue(els.streamerMmrWinDelta, matchIntel.streamerMmrWinDelta ?? 25);
-  setInputValue(els.streamerMmrLossDelta, matchIntel.streamerMmrLossDelta ?? 25);
   setOverlayPositionControls(matchIntel.overlayPositions || {});
   renderIntelSummary(matchIntel);
   renderStreamerStatsStatus(state.streamerStats || {}, matchIntel);
@@ -1223,29 +1163,13 @@ function renderPredictionEditorConfig(profile, config) {
 
 function renderSpectatorMatchIntelConfig(config) {
   if (!els.spectatorMatchIntelEnabled || !config) return;
-  els.spectatorMatchIntelEnabled.checked = config.enabled !== false;
-  if (els.spectatorGameLabelEnabled) els.spectatorGameLabelEnabled.checked = config.showSpectatorGameLabel !== false;
-  setInputValue(els.spectatorGameLabelTemplate, config.spectatorGameLabelTemplate || 'Spectating game: {game_id}');
-  els.spectatorShowPlayerRanks.checked = config.showPlayerRanks !== false;
-  els.spectatorShowPlayerFlags.checked = config.showPlayerFlags === true;
-  els.spectatorShowAegisTimer.checked = config.showAegisTimer !== false && config.showAegisRoshan !== false;
-  els.spectatorShowRoshanTimer.checked = config.showRoshanTimer !== false && config.showAegisRoshan !== false;
-  els.spectatorRankDisplayMode.value = config.rankDisplayMode || 'minutes';
-  setInputValue(els.spectatorRankDisplayMinutes, config.rankDisplayMinutes || 12);
+  dashboard.write_settings('spectator', JSON.stringify(config));
   updateSpectatorMatchIntelFieldVisibility();
 }
 
 function spectatorMatchIntelConfigFromForm() {
   return {
-    enabled: els.spectatorMatchIntelEnabled.checked,
-    showSpectatorGameLabel: els.spectatorGameLabelEnabled?.checked !== false,
-    spectatorGameLabelTemplate: els.spectatorGameLabelTemplate?.value || 'Spectating game: {game_id}',
-    showPlayerRanks: els.spectatorShowPlayerRanks.checked,
-    showPlayerFlags: els.spectatorShowPlayerFlags.checked,
-    showAegisTimer: els.spectatorShowAegisTimer.checked,
-    showRoshanTimer: els.spectatorShowRoshanTimer.checked,
-    rankDisplayMode: els.spectatorRankDisplayMode.value,
-    rankDisplayMinutes: Number(els.spectatorRankDisplayMinutes.value || 12)
+    ...JSON.parse(dashboard.read_settings('spectator'))
   };
 }
 
@@ -2768,43 +2692,7 @@ function scheduleOverlayPositionSave() {
 
 function streamerGoalMatchIntelPatchFromForm() {
   return {
-    showStreamerMmrGoal: els.showStreamerMmrGoal.checked,
-    showStreamerMmrGoalInMenu: els.showStreamerMmrGoalInMenu.checked,
-    showStreamerMmrGoalDuringDraft: els.showStreamerMmrGoalDuringDraft.checked,
-    showStreamerMmrGoalInGame: els.showStreamerMmrGoalInGame.checked,
-    showStreamerMmrGoalProgress: els.showStreamerMmrGoalProgress.checked,
-    showStreamerMmrGoalBackground: els.showStreamerMmrGoalBackground.checked,
-    showStreamerMmrGoalCurrent: els.showStreamerMmrGoalCurrent.checked,
-    showStreamerMmrGoalStart: els.showStreamerMmrGoalStart.checked,
-    showStreamerMmrGoalTarget: els.showStreamerMmrGoalTarget.checked,
-    showStreamerMmrGoalDelta: els.showStreamerMmrGoalDelta.checked,
-    showStreamerMmrGoalRecord: els.showStreamerMmrGoalRecord.checked,
-    showStreamerMmrGoalWinRate: els.showStreamerMmrGoalWinRate.checked,
-    showStreamerMmrGoalEta: els.showStreamerMmrGoalEta.checked,
-    streamerMmrGoalTemplate: els.streamerMmrGoalTemplate.value,
-    streamerMmrGoalFillStart: els.streamerMmrGoalFillStart.value,
-    streamerMmrGoalFillEnd: els.streamerMmrGoalFillEnd.value,
-    streamerMmrGoalTrack: els.streamerMmrGoalTrack.value,
-    streamerMmrGoalAccent: els.streamerMmrGoalAccent.value,
-    streamerMmrGoalText: els.streamerMmrGoalText.value,
-    streamerMmrGoalBarHeight: Number(els.streamerMmrGoalBarHeight.value),
-    streamerMmrGoalBarRadius: Number(els.streamerMmrGoalBarRadius.value),
-    streamerMmrGoalGlow: Number(els.streamerMmrGoalGlow.value),
-    streamerMmrGoalAnimationSpeed: Number(els.streamerMmrGoalAnimationSpeed.value),
-    streamerMmrGoalPaddingTop: Number(els.streamerMmrGoalPaddingTop.value),
-    streamerMmrGoalPaddingRight: Number(els.streamerMmrGoalPaddingRight.value),
-    streamerMmrGoalPaddingBottom: Number(els.streamerMmrGoalPaddingBottom.value),
-    streamerMmrGoalPaddingLeft: Number(els.streamerMmrGoalPaddingLeft.value),
-    streamerMmrGoalAnimated: els.streamerMmrGoalAnimated.checked,
-    streamerMmrGoalStartPrefix: els.streamerMmrGoalStartPrefix.value,
-    streamerMmrGoalStartSuffix: els.streamerMmrGoalStartSuffix.value,
-    streamerMmrGoalCurrentPrefix: els.streamerMmrGoalCurrentPrefix.value,
-    streamerMmrGoalCurrentSuffix: els.streamerMmrGoalCurrentSuffix.value,
-    streamerMmrGoalTargetPrefix: els.streamerMmrGoalTargetPrefix.value,
-    streamerMmrGoalTargetSuffix: els.streamerMmrGoalTargetSuffix.value,
-    streamerMmrGoalDeltaPrefix: els.streamerMmrGoalDeltaPrefix.value,
-    streamerMmrGoalDeltaSuffix: els.streamerMmrGoalDeltaSuffix.value,
-    streamerMmrGoalCustomCss: els.streamerMmrGoalCustomCss.value,
+    ...JSON.parse(dashboard.read_settings('goal')),
     streamerAccounts: streamerAccountsFromForm()
   };
 }
@@ -3196,59 +3084,7 @@ function protectionMatchIntelFromForm() {
     ? Number(snapshot?.config?.protection?.matchIntel?.streamerMmr || 0)
     : Number(els.streamerMmr.value);
   return {
-    enabled: els.matchIntelEnabled.checked,
-    showPlayerRanks: els.showPlayerRanks.checked,
-    showPlayerFlags: els.showPlayerFlags.checked,
-    showAegisTimer: els.showAegisTimer.checked,
-    showRoshanTimer: els.showRoshanTimer.checked,
-    rankDisplayMode: els.rankDisplayMode.value,
-    rankDisplayMinutes: Number(els.rankDisplayMinutes.value),
-    showStreamerStats: els.showStreamerStats.checked,
-    showStreamerRankMedal: els.showStreamerRankMedal.checked,
-    showStreamerMmr: els.showStreamerMmr.checked,
-    showStreamerWinLoss: els.showStreamerWinLoss.checked,
-    streamerWinLossPosition: els.streamerWinLossMenuPosition.value,
-    streamerWinLossMenuPosition: els.streamerWinLossMenuPosition.value,
-    streamerWinLossGamePosition: els.streamerWinLossGamePosition.value,
-    hideStreamerStatsDuringDraft: els.hideStreamerStatsDuringDraft.checked,
-    showStreamerMmrGoal: els.showStreamerMmrGoal.checked,
-    showStreamerMmrGoalInMenu: els.showStreamerMmrGoalInMenu.checked,
-    showStreamerMmrGoalDuringDraft: els.showStreamerMmrGoalDuringDraft.checked,
-    showStreamerMmrGoalInGame: els.showStreamerMmrGoalInGame.checked,
-    showStreamerMmrGoalProgress: els.showStreamerMmrGoalProgress.checked,
-    showStreamerMmrGoalCurrent: els.showStreamerMmrGoalCurrent.checked,
-    showStreamerMmrGoalStart: els.showStreamerMmrGoalStart.checked,
-    showStreamerMmrGoalTarget: els.showStreamerMmrGoalTarget.checked,
-    showStreamerMmrGoalRecord: els.showStreamerMmrGoalRecord.checked,
-    showStreamerMmrGoalWinRate: els.showStreamerMmrGoalWinRate.checked,
-    showStreamerMmrGoalEta: els.showStreamerMmrGoalEta.checked,
-    showStreamerMmrGoalBackground: els.showStreamerMmrGoalBackground.checked,
-    showStreamerMmrGoalDelta: els.showStreamerMmrGoalDelta.checked,
-    streamerMmrGoalTemplate: els.streamerMmrGoalTemplate.value,
-    streamerMmrGoalFillStart: els.streamerMmrGoalFillStart.value,
-    streamerMmrGoalFillEnd: els.streamerMmrGoalFillEnd.value,
-    streamerMmrGoalTrack: els.streamerMmrGoalTrack.value,
-    streamerMmrGoalAccent: els.streamerMmrGoalAccent.value,
-    streamerMmrGoalText: els.streamerMmrGoalText.value,
-    streamerMmrGoalBarHeight: Number(els.streamerMmrGoalBarHeight.value),
-    streamerMmrGoalBarRadius: Number(els.streamerMmrGoalBarRadius.value),
-    streamerMmrGoalGlow: Number(els.streamerMmrGoalGlow.value),
-    streamerMmrGoalAnimationSpeed: Number(els.streamerMmrGoalAnimationSpeed.value),
-    streamerMmrGoalPaddingTop: Number(els.streamerMmrGoalPaddingTop.value),
-    streamerMmrGoalPaddingRight: Number(els.streamerMmrGoalPaddingRight.value),
-    streamerMmrGoalPaddingBottom: Number(els.streamerMmrGoalPaddingBottom.value),
-    streamerMmrGoalPaddingLeft: Number(els.streamerMmrGoalPaddingLeft.value),
-    streamerMmrGoalAnimated: els.streamerMmrGoalAnimated.checked,
-    streamerMmrGoalStartPrefix: els.streamerMmrGoalStartPrefix.value,
-    streamerMmrGoalStartSuffix: els.streamerMmrGoalStartSuffix.value,
-    streamerMmrGoalCurrentPrefix: els.streamerMmrGoalCurrentPrefix.value,
-    streamerMmrGoalCurrentSuffix: els.streamerMmrGoalCurrentSuffix.value,
-    streamerMmrGoalTargetPrefix: els.streamerMmrGoalTargetPrefix.value,
-    streamerMmrGoalTargetSuffix: els.streamerMmrGoalTargetSuffix.value,
-    streamerMmrGoalDeltaPrefix: els.streamerMmrGoalDeltaPrefix.value,
-    streamerMmrGoalDeltaSuffix: els.streamerMmrGoalDeltaSuffix.value,
-    streamerMmrGoalCustomCss: els.streamerMmrGoalCustomCss.value,
-    streamerMedalSource: els.streamerMedalSource.value,
+    ...JSON.parse(dashboard.read_settings('intel')),
     streamerMmr: fallbackStreamerMmr,
     streamerGoalMmr: selectedAccountIsBound
       ? Number(snapshot?.config?.protection?.matchIntel?.streamerGoalMmr || 0)
@@ -3256,11 +3092,7 @@ function protectionMatchIntelFromForm() {
     streamerGoalStartMmr: selectedAccountIsBound
       ? Number(snapshot?.config?.protection?.matchIntel?.streamerGoalStartMmr || 0)
       : Number(els.streamerGoalStartMmr.value),
-    autoUpdateStreamerMmr: els.autoUpdateStreamerMmr.checked,
-    menuMmrOcrEnabled: els.menuMmrOcrEnabled?.checked === true,
     autoBindStreamerAccounts: true,
-    streamerMmrWinDelta: Number(els.streamerMmrWinDelta.value),
-    streamerMmrLossDelta: Number(els.streamerMmrLossDelta.value),
     overlayPositions: overlayPositionsFromForm(),
     streamerAccounts: streamerAccountsFromForm(),
     customPlayers: customNotablePlayersFromForm()

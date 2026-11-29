@@ -1,7 +1,6 @@
 param(
   [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')]
-  [string]$Configuration = "win-x64",
-  [string]$NodeExe = "C:\Program Files\nodejs\node.exe"
+  [string]$Configuration = "win-x64"
 )
 
 $ErrorActionPreference = "Stop"
@@ -22,8 +21,12 @@ foreach ($destination in @($releaseRoot, $zipPath)) {
     throw "Release output is outside the dist directory."
   }
 }
-if (!(Test-Path $NodeExe)) {
-  throw "Node runtime not found: $NodeExe"
+if (!(Get-Command cmake -ErrorAction SilentlyContinue)) {
+  $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
+  if (Test-Path -LiteralPath $vswhere) {
+    $tool = & $vswhere -latest -products * -find 'Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe' | Select-Object -First 1
+    if ($tool) { $env:Path = (Split-Path $tool) + ';' + $env:Path }
+  }
 }
 $cargo = Get-Command cargo -ErrorAction SilentlyContinue
 if (!$cargo) {
@@ -33,8 +36,8 @@ if (!$cargo) {
   $cargoPath = $cargo.Source
 }
 $targetDir = Join-Path $root "target"
-& $cargoPath build --locked --release --manifest-path (Join-Path $root "Cargo.toml") --target-dir $targetDir -p dota-launcher -p dota-updater
-if ($LASTEXITCODE -ne 0) { throw "Rust launcher/updater compilation failed." }
+& $cargoPath build --locked --release --manifest-path (Join-Path $root "Cargo.toml") --target-dir $targetDir -p dota-launcher -p dota-updater -p dota-server
+if ($LASTEXITCODE -ne 0) { throw "Rust Windows compilation failed." }
 
 if (Test-Path $releaseRoot) {
   Remove-Item -LiteralPath $releaseRoot -Recurse -Force
@@ -45,30 +48,12 @@ if (Test-Path $zipPath) {
 
 New-Item -ItemType Directory -Force -Path $appDir, $runtimeDir | Out-Null
 
-Copy-Item -LiteralPath $NodeExe -Destination (Join-Path $runtimeDir "node.exe") -Force
-
-$items = @(
-  "package.json",
-  "package-lock.json",
-  "README.md",
-  "LICENSE",
-  "SECURITY.md",
-  "src",
-  "public",
-  "scripts",
-  "node_modules"
-)
-
-foreach ($item in $items) {
-  $source = Join-Path $root $item
-  $target = Join-Path $appDir $item
-  if (!(Test-Path $source)) {
-    throw "Missing release item: $item"
-  }
-  Copy-Item -LiteralPath $source -Destination $target -Recurse -Force
+Copy-Item -LiteralPath (Join-Path $targetDir "release/dota-server.exe") -Destination $runtimeDir
+foreach ($item in @("README.md", "LICENSE", "SECURITY.md", "public")) {
+  Copy-Item -LiteralPath (Join-Path $root $item) -Destination $appDir -Recurse -Force
 }
-
-Remove-Item -LiteralPath (Join-Path $appDir "scripts\launcher") -Recurse -Force -ErrorAction SilentlyContinue
+$scriptDir = New-Item -ItemType Directory -Path (Join-Path $appDir "scripts") -Force
+Copy-Item -LiteralPath (Join-Path $root "scripts/pick-screen-region.ps1") -Destination $scriptDir
 
 Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKit.exe") -Destination $launcherExe
 Copy-Item -LiteralPath (Join-Path $targetDir "release\DotaStreamKitUpdater.exe") -Destination $updaterExe
